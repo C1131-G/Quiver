@@ -2,7 +2,7 @@
   "name": "desktop",
   "version": "0.0.1",
   "private": true,
-  "description": "Quiver Dashboard desktop app.",
+  "description": "SSAIT_Scorekeeper desktop app.",
   "license": "UNLICENSED",
   "author": {
     "name": "CIBI",
@@ -28,5 +28,5 @@
     "electron-builder": "^26.15.3",
     "electronmon": "^2.0.4"
   },
-  "productName": "Quiver Dashboard"
+  "productName": "SSAIT_Scorekeeper"
 }

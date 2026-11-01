@@ -94,10 +94,10 @@ const toTemplate = ({
   rounds: SessionTemplate["rounds"];
 } & Omit<SessionTemplate, "athlete_ids" | "rounds">): SessionTemplate => ({
   ...template,
-  // oxlint-disable-next-line unicorn/no-array-sort -- toSorted() is unimplemented on the Hermes engine QuiverScore runs on
+  // oxlint-disable-next-line unicorn/no-array-sort -- toSorted() is unimplemented on the Hermes engine SSAIT_Scorekeeper runs on
   athlete_ids: athletes.map((row) => row.athlete_id).sort(),
   rounds: [...rounds]
-    // oxlint-disable-next-line unicorn/no-array-sort -- toSorted() is unimplemented on the Hermes engine QuiverScore runs on
+    // oxlint-disable-next-line unicorn/no-array-sort -- toSorted() is unimplemented on the Hermes engine SSAIT_Scorekeeper runs on
     .sort((roundA, roundB) => roundA.round_no - roundB.round_no),
 });
 
@@ -121,7 +121,7 @@ const refreshReference = async (db: ScorerDb) => {
       supabase.from("distances").select("id, is_active, meters"),
       supabase
         .from("target_faces")
-        .select("id, is_active, lowest_score, name, sort_order"),
+        .select("diameter_cm, id, is_active, lowest_score, name, sort_order"),
       supabase
         .from("session_templates")
         .select(TEMPLATE_COLUMNS)

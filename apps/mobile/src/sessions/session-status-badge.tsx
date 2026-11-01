@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Text } from "@/components/ui/text";
 import type { Session } from "@/db/rows";
 
-// The same variants as Quiver Dashboard's SessionStatusBadge.
+// The same variants as SSAIT_Scorekeeper's SessionStatusBadge.
 const STATUS_BADGES = {
   cancelled: { label: "Cancelled", variant: "secondary" },
   completed: { label: "Submitted", variant: "outline" },

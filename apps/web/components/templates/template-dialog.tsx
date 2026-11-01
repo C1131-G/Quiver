@@ -92,8 +92,8 @@ const TemplateForm = ({
           {template ? "Edit scheduled session" : "Schedule a session"}
         </DialogTitle>
         <DialogDescription>
-          Scorers see it in QuiverScore and start one session per athlete, with
-          these rounds filled in.
+          Scorers see it in SSAIT_Scorekeeper and start one session per athlete,
+          with these rounds filled in.
         </DialogDescription>
       </DialogHeader>
       <FieldGroup>

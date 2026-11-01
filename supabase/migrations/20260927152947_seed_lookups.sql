@@ -26,5 +26,7 @@ insert into public.target_faces (name, diameter_cm, lowest_score, sort_order) va
   ('80 cm 6-ring', 80, 5, 3),
   ('60 cm', 60, 1, 4),
   ('40 cm', 40, 1, 5),
-  ('40 cm triple spot', 40, 6, 6)
+  ('40 cm triple spot', 40, 6, 6),
+  ('WA 5 ring', 40, 6, 7),
+  ('WA vertical 3 spot', 40, 6, 8)
 on conflict (name) do nothing;

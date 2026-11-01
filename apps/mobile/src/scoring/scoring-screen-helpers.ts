@@ -1,0 +1,130 @@
+import type { Session } from "@/db/rows";
+
+import { canRenderImpactMark } from "./target-geometry";
+import type { StoredTargetImpact } from "./target-geometry";
+import type { RoundCard } from "./use-scorecard";
+
+export interface ScoreDistributionData {
+  scoredRounds: number;
+  shot: number;
+  values: Map<string, number>;
+}
+
+export const distributionFor = (
+  cards: readonly RoundCard[]
+): ScoreDistributionData => {
+  const values = new Map<string, number>();
+  let shot = 0;
+  let scoredRounds = 0;
+  for (const card of cards) {
+    if (
+      card.score.shot >=
+      card.round.planned_ends * card.round.arrows_per_end
+    ) {
+      scoredRounds += 1;
+    }
+    for (const { arrows } of card.ends.values()) {
+      for (const arrow of arrows) {
+        shot += 1;
+        values.set(arrow.value, (values.get(arrow.value) ?? 0) + 1);
+      }
+    }
+  }
+  return { scoredRounds, shot, values };
+};
+
+export const marksForCard = (card: RoundCard): StoredTargetImpact[] => {
+  const marks: StoredTargetImpact[] = [];
+  for (const { arrows } of card.ends.values()) {
+    for (const arrow of arrows) {
+      if (
+        arrow.target_x === null ||
+        arrow.target_x === undefined ||
+        arrow.target_y === null ||
+        arrow.target_y === undefined ||
+        !canRenderImpactMark(card.faceName, arrow.target_layout_version)
+      ) {
+        continue;
+      }
+      marks.push({
+        diameterMm: arrow.arrow_diameter_mm,
+        id: arrow.id,
+        layoutVersion: arrow.target_layout_version,
+        x: arrow.target_x,
+        y: arrow.target_y,
+      });
+    }
+  }
+  return marks;
+};
+
+const MIN_ENDS_SHOWN = 2;
+const MAX_ENDS_SHOWN = 3;
+
+/** The end the keypad writes to: the one chosen, else the next with room. */
+export const targetEndOf = (card: RoundCard, chosenEndNo: number | null) =>
+  chosenEndNo ?? card.nextEndNo;
+
+/**
+ * The end "Delete arrow" and "Clear end" act on: the chosen end, else the
+ * end being shot, else the last end with arrows (just finished).
+ */
+export const editableEndOf = (card: RoundCard, chosenEndNo: number | null) => {
+  const target = targetEndOf(card, chosenEndNo);
+  if (target !== null && (card.ends.get(target)?.arrows.length ?? 0) > 0) {
+    return target;
+  }
+  if (chosenEndNo !== null) {
+    return null;
+  }
+  let lastShotEnd: number | null = null;
+  for (const { arrows, end } of card.ends.values()) {
+    if (arrows.length > 0 && end.end_no > (lastShotEnd ?? 0)) {
+      lastShotEnd = end.end_no;
+    }
+  }
+  return lastShotEnd;
+};
+
+/** How many scorecard ends fit above the keypad on this phone. */
+export const endsThatFit = (
+  screenHeight: number,
+  { athleteTabs, roundTabs }: { athleteTabs: boolean; roundTabs: boolean }
+) => {
+  let ends = screenHeight < 700 ? 2 : MAX_ENDS_SHOWN;
+  ends -= Number(athleteTabs) + Number(roundTabs);
+  return Math.min(MAX_ENDS_SHOWN, Math.max(ends, MIN_ENDS_SHOWN));
+};
+
+/** What the scorer is asked for next, or why nothing can be scored. */
+export const promptFor = ({
+  arrowsPerEnd,
+  status,
+  targetEndNo,
+  targetShot,
+}: {
+  arrowsPerEnd: number;
+  status: Session["status"] | undefined;
+  targetEndNo: number | null;
+  targetShot: number;
+}) => {
+  if (status === "cancelled") {
+    return "This session was cancelled.";
+  }
+  if (status !== "in_progress") {
+    return "This session is submitted. Only an admin can change it now.";
+  }
+  if (targetEndNo === null) {
+    return "Round complete.";
+  }
+  if (targetShot >= arrowsPerEnd) {
+    return `End ${targetEndNo} is full. Delete an arrow to change it.`;
+  }
+  return `End ${targetEndNo}: arrow ${targetShot + 1} of ${arrowsPerEnd}`;
+};
+
+/** First round with an end left to shoot; the last round once all are done. */
+export const currentRoundIndex = (cards: RoundCard[]) => {
+  const open = cards.findIndex((card) => card.nextEndNo !== null);
+  return open === -1 ? Math.max(cards.length - 1, 0) : open;
+};

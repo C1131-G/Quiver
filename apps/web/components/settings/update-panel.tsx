@@ -46,7 +46,7 @@ export const UpdatePanel = () => {
       <CardHeader>
         <CardTitle>Updates</CardTitle>
         <CardDescription>
-          Quiver Dashboard checks for new releases in the background. Check now
+          SSAIT_Scorekeeper checks for new releases in the background. Check now
           to look immediately instead of waiting.
         </CardDescription>
       </CardHeader>

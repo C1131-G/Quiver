@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "QuiverScore",
+    "name": "SSAIT_Scorekeeper",
     "slug": "quiverscore",
     "scheme": "quiverscore",
     "version": "0.0.1",
@@ -8,6 +8,10 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.cibi.quiverscore",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "supportsTablet": true
     },
     "android": {

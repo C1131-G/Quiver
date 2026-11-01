@@ -1,6 +1,6 @@
-# Quiver Dashboard (desktop)
+# SSAIT_Scorekeeper (desktop)
 
-The Windows app for Quiver Dashboard. Electron starts the Next.js **standalone** server from [`apps/web`](../web/README.md) on a free local port, shows a loading screen, and opens the dashboard in its window.
+SSAIT_Scorekeeper for Windows. Electron starts the Next.js **standalone** server from [`apps/web`](../web/README.md) on a free local port, shows a loading screen, and opens the dashboard in its window.
 
 - **Stack:** Electron 44, electron-builder, electron-updater
 - **App ID:** `com.cibi.quiver-dashboard`
@@ -37,7 +37,7 @@ bun run package:win   # clean, build web, prepare standalone, electron-builder -
 bun run --cwd apps/desktop package:dir   # unpacked build for quick checks
 ```
 
-Output goes to `apps/desktop/release/` as `Quiver-Dashboard-<version>-win-x64.{exe,zip}`.
+Output goes to `apps/desktop/release/` as `SSAIT_Scorekeeper-<version>-win-x64.{exe,zip}`.
 
 | Step | Script |
 | --- | --- |

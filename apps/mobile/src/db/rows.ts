@@ -1,7 +1,7 @@
 import type { Database } from "@workspace/shared/database.types";
 
 /**
- * Rows as QuiverScore keeps them on the phone: the database's own columns,
+ * Rows as SSAIT_Scorekeeper keeps them on the phone: the database's own columns,
  * so syncing is a straight copy. Only the columns the app uses are kept.
  */
 
@@ -34,7 +34,8 @@ export type Distance = Pick<Row<"distances">, "id" | "is_active" | "meters">;
 export type TargetFace = Pick<
   Row<"target_faces">,
   "id" | "is_active" | "lowest_score" | "name" | "sort_order"
->;
+> &
+  Partial<Pick<Row<"target_faces">, "diameter_cm">>;
 
 export type Session = Pick<
   Row<"sessions">,
@@ -54,12 +55,12 @@ export type Session = Pick<
 > &
   // Added once phones already held sessions, so older rows lack it. Stored
   // rows are kept rather than rebuilt: a schema bump would clear them.
-  Partial<Pick<Row<"sessions">, "template_id">>;
+  Partial<Pick<Row<"sessions">, "template_id" | "trashed_at">>;
 
 type TemplateRound = Row<"session_template_rounds">;
 
 /**
- * A session an admin scheduled on Quiver Dashboard, kept as one row with
+ * A session an admin scheduled on SSAIT_Scorekeeper, kept as one row with
  * its rounds and athletes. A round with no distance or face uses each
  * athlete's own.
  */
@@ -94,7 +95,14 @@ export type End = Pick<Row<"ends">, "end_no" | "id" | "round_id">;
 export type Arrow = Pick<
   Row<"arrows">,
   "arrow_no" | "end_id" | "id" | "updated_at" | "value"
->;
+> & {
+  // Old local rows have no mark fields; keep them readable without clearing
+  // the scorer's SQLite file when this metadata is introduced.
+  arrow_diameter_mm?: number | null | undefined;
+  target_layout_version?: number | undefined;
+  target_x?: number | null | undefined;
+  target_y?: number | null | undefined;
+};
 
 /** The tables a scorer writes, in the order parents must reach the server. */
 export const SYNCED_TABLES = ["sessions", "rounds", "ends", "arrows"] as const;

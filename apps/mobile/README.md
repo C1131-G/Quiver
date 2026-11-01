@@ -1,6 +1,6 @@
-# QuiverScore
+# SSAIT_Scorekeeper
 
-The scorer's app for Quiver. Scorers enter arrows at the range, often with poor or no signal, and the scores reach Quiver Dashboard as soon as the phone is back online.
+SSAIT_Scorekeeper for scorers. Enter arrows at the range, often with poor or no signal, and sync scores to the admin workspace when the phone is back online.
 
 - **Platforms:** Android (APK or Play Store) and iOS (TestFlight or App Store)
 - **Stack:** Expo SDK 57, React Native 0.86, Expo Router, TanStack DB/Query/Form/Table/Store, Uniwind, React Native Reusables, sonner-native
@@ -10,7 +10,7 @@ The scorer's app for Quiver. Scorers enter arrows at the range, often with poor 
 
 | Area | What it does |
 | --- | --- |
-| Sign-in | Username and password. Admin accounts are turned away, because admins use Quiver Dashboard. The session is kept in SecureStore, so a scorer stays signed in offline. |
+| Sign-in | Username and password. Admin accounts are turned away, because admins use the admin workspace. The session is kept in SecureStore, so a scorer stays signed in offline. |
 | Athletes | Search by name or ID and filter by age category, all from the copy stored on the phone. |
 | New session | Choose a format preset (60/72/36/30 arrows), the type, the venue and the date. Each round can be edited (distance, face, ends and arrows per end). The screen fits without scrolling. |
 | Scheduled sessions | Start the sessions an admin scheduled, one per chosen athlete. |
@@ -73,7 +73,7 @@ For EAS builds, the same variables are set per environment on expo.dev (`preview
 
 ### Running
 
-QuiverScore uses native modules that Expo Go doesn't include, so it runs in a **development build**:
+SSAIT_Scorekeeper uses native modules that Expo Go doesn't include, so it runs in a **development build**:
 
 ```bash
 bunx eas-cli build -p android --profile development   # install this APK once
@@ -91,7 +91,7 @@ bun run doctor      # expo-doctor
 bunx ultracite check apps/mobile/src   # run from the repository root
 ```
 
-expo-doctor reports a duplicate `react`. That is deliberate: QuiverScore pins the React version React Native was built with, and `metro.config.js` and `tsconfig.json` point every import at it.
+expo-doctor reports a duplicate `react`. That is deliberate: SSAIT_Scorekeeper pins the React version React Native was built with, and `metro.config.js` and `tsconfig.json` point every import at it.
 
 ## Building and releasing
 
@@ -113,4 +113,4 @@ Signing credentials are managed remotely by EAS.
 
 ## Design
 
-QuiverScore follows Quiver Dashboard's square **base-lyra** look: the same colour tokens (`src/global.css`), square corners and a red primary. It adds touches native to iOS: grouped cards, small uppercase section labels, 44pt+ tap targets, pinned primary buttons and native page sheets. Score colours follow the World Archery rings (gold, red, blue, black, white). Screens avoid both vertical and horizontal scrolling, and longer lists open in sheets.
+SSAIT_Scorekeeper follows the admin workspace's square **base-lyra** look: the same colour tokens (`src/global.css`), square corners and a red primary. It adds touches native to iOS: grouped cards, small uppercase section labels, 44pt+ tap targets, pinned primary buttons and native page sheets. Score colours follow the World Archery rings (gold, red, blue, black, white). Screens avoid both vertical and horizontal scrolling, and longer lists open in sheets.

@@ -34,7 +34,7 @@ const NOT_CONFIGURED =
   "Sign-in is not configured for this build. Contact your administrator.";
 
 const SCORER_ACCOUNT =
-  "This is a scorer account. Scorers use QuiverScore on their phone; only admins can sign in to Quiver Dashboard.";
+  "This is a scorer account. Scorers use SSAIT_Scorekeeper on their phone; only admins can sign in to SSAIT_Scorekeeper.";
 
 /**
  * Supabase answers a bad username or password with one generic error on
@@ -161,7 +161,7 @@ export const LoginForm = () => {
   if (isPending) {
     submitLabel = "Logging in…";
   } else if (signedIn) {
-    submitLabel = "Starting Quiver Dashboard…";
+    submitLabel = "Starting SSAIT_Scorekeeper…";
   }
 
   // Sign-in failures are form-level (Supabase answers bad credentials with
@@ -186,7 +186,7 @@ export const LoginForm = () => {
             Welcome back
           </h1>
           <p className="text-muted-foreground text-sm">
-            Log in to your Quiver Dashboard account
+            Log in to your SSAIT_Scorekeeper account
           </p>
         </header>
         <form action={signIn}>

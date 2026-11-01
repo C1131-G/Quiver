@@ -34,6 +34,13 @@ const TrendChart = dynamic(
   },
   { loading: ChartSkeleton, ssr: false }
 );
+const DistributionChart = dynamic(
+  async () => {
+    const { DistributionChart: Chart } = await import("./distribution-chart");
+    return Chart;
+  },
+  { loading: ChartSkeleton, ssr: false }
+);
 
 const PickAthletes = () => (
   <Empty>
@@ -141,15 +148,22 @@ export const CompareResults = ({
         <CompareTable rows={formatRows} series={series} />
       </Section>
       <Section
-        description="Share of each athlete’s arrows in each ring, with the arrow count."
+        description="Pie charts show each athlete’s ring distribution; the table gives exact percentages and arrow counts."
         title="Where arrows land"
       >
         {distribution.data ? (
-          <DistributionTable
-            lowestScore={lowestScore}
-            rows={distribution.data}
-            series={series}
-          />
+          <div className="flex flex-col gap-4">
+            <DistributionChart
+              lowestScore={lowestScore}
+              rows={distribution.data}
+              series={series}
+            />
+            <DistributionTable
+              lowestScore={lowestScore}
+              rows={distribution.data}
+              series={series}
+            />
+          </div>
         ) : (
           <Skeleton className="h-64 w-full" />
         )}

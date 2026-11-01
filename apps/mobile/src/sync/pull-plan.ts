@@ -13,6 +13,7 @@ type SyncedRow = SyncedRows[SyncedTable];
 
 /** A session as the server sends it, with everything scored under it. */
 export type SessionTree = Session & {
+  trashed_at: string | null;
   rounds: (Round & { ends: (End & { arrows: Arrow[] })[] })[];
 };
 
@@ -42,9 +43,13 @@ const sameRow = (stored: SyncedRow | undefined, fetched: SyncedRow) => {
     return false;
   }
   const storedValues = new Map(Object.entries(stored));
-  return Object.entries(fetched).every(
-    ([column, value]) => storedValues.get(column) === value
-  );
+  return Object.entries(fetched).every(([column, value]) => {
+    const storedValue = storedValues.get(column);
+    // A new nullable server column is absent from an older local SQLite row.
+    return (
+      storedValue === value || (storedValue === undefined && value === null)
+    );
+  });
 };
 
 const flatten = (trees: readonly SessionTree[]) => {
@@ -54,7 +59,10 @@ const flatten = (trees: readonly SessionTree[]) => {
     arrows: ends.flatMap((end) => end.arrows.map(columnsOf.arrows)),
     ends: ends.map(columnsOf.ends),
     rounds: rounds.map(columnsOf.rounds),
-    sessions: trees.map(columnsOf.sessions),
+    sessions: trees.map((tree) => ({
+      ...columnsOf.sessions(tree),
+      trashed_at: tree.trashed_at ?? null,
+    })),
   };
 };
 

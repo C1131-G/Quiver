@@ -10,7 +10,7 @@ import {
 const AnimatedPressable = createAnimatedComponent(Pressable);
 
 /**
- * Quiver Dashboard's press feedback (packages/ui button: scale 0.96 over
+ * SSAIT_Scorekeeper's press feedback (packages/ui button: scale 0.96 over
  * 150ms, ease-out), as a Reanimated CSS transition so a release mid-press
  * springs back from where it is.
  */

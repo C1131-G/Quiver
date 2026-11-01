@@ -12,7 +12,7 @@ const SettingsPage = () => (
     <div>
       <h1 className="text-3xl font-semibold">Settings</h1>
       <p className="text-muted-foreground mt-2">
-        Appearance and application options for Quiver Dashboard.
+        Appearance and application options for SSAIT_Scorekeeper.
       </p>
     </div>
     <div className="space-y-2">

@@ -3,7 +3,7 @@ import { Platform, Pressable, TextInput, View } from "react-native";
 import { cn } from "@/lib/utils";
 
 /**
- * Quiver Dashboard's InputGroup (packages/ui): one bordered field holding a
+ * SSAIT_Scorekeeper's InputGroup (packages/ui): one bordered field holding a
  * borderless input and addons, such as the password's show/hide button.
  */
 function InputGroup({

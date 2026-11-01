@@ -7,6 +7,7 @@ import type { ScorerDb } from "@/db/scorer-db";
 import { queueForServer } from "@/sync/outbox";
 
 import { latestArrow } from "./latest-arrow";
+import type { TargetImpact } from "./target-geometry";
 
 /**
  * Every change a scorer makes, written to the phone first and queued for
@@ -143,7 +144,8 @@ const readEnd = (db: ScorerDb, { endNo, roundId }: EndRef) => {
 export const scoreArrow = async (
   db: ScorerDb,
   ref: EndRef & { arrowsPerEnd: number },
-  value: string
+  value: string,
+  impact?: TargetImpact
 ) => {
   const { arrows, end } = readEnd(db, ref);
   const arrowNo = nextArrowNo(arrows, ref.arrowsPerEnd);
@@ -156,9 +158,13 @@ export const scoreArrow = async (
       db.ends.insert({ end_no: ref.endNo, id: endId, round_id: ref.roundId });
     }
     db.arrows.insert({
+      arrow_diameter_mm: impact?.diameterMm ?? null,
       arrow_no: arrowNo,
       end_id: endId,
       id: randomUUID(),
+      target_layout_version: impact ? 2 : undefined,
+      target_x: impact?.x ?? null,
+      target_y: impact?.y ?? null,
       updated_at: new Date().toISOString(),
       value,
     });

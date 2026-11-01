@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { TextClassContext } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 
-/** Quiver Dashboard's Badge (packages/ui): a small square label. */
+/** SSAIT_Scorekeeper's Badge (packages/ui): a small square label. */
 const badgeVariants = cva(
   "h-6 shrink-0 flex-row items-center justify-center gap-1 border border-transparent px-2",
   {

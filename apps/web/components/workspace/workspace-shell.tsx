@@ -15,6 +15,7 @@ import {
   SidebarTrigger,
 } from "@workspace/ui/components/sidebar";
 import { TooltipProvider } from "@workspace/ui/components/tooltip";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
@@ -53,11 +54,21 @@ export const WorkspaceShell = ({ children }: { children: ReactNode }) => (
           </a>
           <SidebarHeader className="h-14 justify-center">
             <Link
-              className="truncate px-2 font-semibold group-data-[collapsible=icon]:hidden"
+              aria-label="SSAIT_Scorekeeper home"
+              className="flex min-w-0 items-center gap-2 px-2 font-semibold"
               href="/dashboard"
               translate="no"
             >
-              Quiver Dashboard
+              <Image
+                alt=""
+                className="size-8 shrink-0 rounded-md object-cover"
+                height={32}
+                src="/ssait-scorekeeper-logo.png"
+                width={32}
+              />
+              <span className="truncate group-data-[collapsible=icon]:hidden">
+                SSAIT_Scorekeeper
+              </span>
             </Link>
           </SidebarHeader>
           <SidebarContent>

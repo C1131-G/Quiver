@@ -21,7 +21,7 @@ export const WorkspaceUpdateNotice = () => {
     return null;
   }
 
-  const label = `Restart to install Quiver Dashboard ${status.version}`;
+  const label = `Restart to install SSAIT_Scorekeeper ${status.version}`;
 
   return (
     <SidebarMenuItem>

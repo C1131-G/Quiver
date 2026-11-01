@@ -9,6 +9,86 @@
 
 const RINGS = 10;
 
+export interface TargetImpact {
+  diameterMm: number;
+  x: number;
+  y: number;
+}
+
+export interface StoredTargetImpact {
+  diameterMm: number | null | undefined;
+  id: string;
+  layoutVersion: number | undefined;
+  x: number;
+  y: number;
+}
+
+export interface TargetLayout {
+  gap: number;
+  height: number;
+  scoringSpotDiameter: number;
+  spotCenters: readonly { x: number; y: number }[];
+  spotSize: number;
+  width: number;
+}
+
+/** True for the two 40 cm face labels that show three vertical spots. */
+export const isVerticalThreeSpot = (faceName: string) =>
+  /(?:vertical\s+3\s+spot|triple\s+spot)/iu.test(faceName);
+
+/** Older triple-face coordinates used a single circle, so they are ambiguous. */
+export const canRenderImpactMark = (
+  faceName: string,
+  layoutVersion?: number | null
+) => !isVerticalThreeSpot(faceName) || (layoutVersion ?? 1) >= 2;
+
+/** Fits the WA 40 cm vertical triple layout (22 cm centre spacing) or a face. */
+export const targetLayout = (
+  containerWidth: number,
+  containerHeight: number,
+  spotCount: number
+): TargetLayout => {
+  const count = Math.max(1, Math.floor(spotCount));
+  if (count === 1) {
+    const spotSize = Math.max(
+      0,
+      Math.floor(Math.min(containerWidth, containerHeight - 108))
+    );
+    return {
+      gap: 0,
+      height: spotSize,
+      scoringSpotDiameter: spotSize,
+      spotCenters: [{ x: spotSize / 2, y: spotSize / 2 }],
+      spotSize,
+      width: spotSize,
+    };
+  }
+  const compositeWidth = Math.max(
+    0,
+    Math.floor(Math.min(containerWidth, (containerHeight - 108) / 1.6))
+  );
+  const scoringSpotDiameter = compositeWidth / 2;
+  const centerSpacing = compositeWidth * (22 / 40);
+  const gap = centerSpacing - scoringSpotDiameter;
+  return {
+    gap,
+    height: compositeWidth * 1.6,
+    scoringSpotDiameter,
+    spotCenters: Array.from({ length: count }, (_unused, index) => ({
+      x: compositeWidth / 2,
+      y: scoringSpotDiameter / 2 + index * centerSpacing,
+    })),
+    spotSize: compositeWidth,
+    width: compositeWidth,
+  };
+};
+
+/** Store impacts relative to the complete target drawing (legacy square is unchanged). */
+export const pointInLayout = (x: number, y: number, layout: TargetLayout) => ({
+  x: Math.max(0, Math.min(1, x / Math.max(1, layout.width))),
+  y: Math.max(0, Math.min(1, y / Math.max(1, layout.height))),
+});
+
 /** The scoring rings a face shows, outermost first: 1…10 or 6…10. */
 export const ringsOf = (lowestScore: number) =>
   Array.from(
@@ -37,4 +117,36 @@ export const valueAt = (
     return onFullFace <= 1 / (RINGS * 2) ? "X" : "10";
   }
   return ring < lowestScore ? "M" : String(ring);
+};
+
+/** The arrow edge gets the higher ring when it touches a scoring line. */
+export const valueAtWithArrowDiameter = (
+  distance: number,
+  radius: number,
+  lowestScore: number,
+  arrowDiameter: number
+) => {
+  const arrowRadius = Math.max(0, arrowDiameter / 2);
+  return valueAt(Math.max(0, distance - arrowRadius), radius, lowestScore);
+};
+
+/** Scores relative to the nearest spot; gaps and the outer area are misses. */
+export const valueAtNearestSpot = (
+  x: number,
+  y: number,
+  layout: TargetLayout,
+  lowestScore: number,
+  arrowDiameter: number
+) => {
+  const nearestDistance = Math.min(
+    ...layout.spotCenters.map((center) =>
+      Math.hypot(x - center.x, y - center.y)
+    )
+  );
+  return valueAtWithArrowDiameter(
+    nearestDistance,
+    layout.scoringSpotDiameter / 2,
+    lowestScore,
+    arrowDiameter
+  );
 };

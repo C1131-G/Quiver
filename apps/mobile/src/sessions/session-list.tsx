@@ -1,12 +1,12 @@
 import type { LegendListRenderItemProps } from "@legendapp/list/react-native";
 import { LegendList } from "@legendapp/list/react-native";
 import { AnimatePresence, Motion } from "@legendapp/motion";
-import { eq, useLiveQuery } from "@tanstack/react-db";
+import { coalesce, eq, isNull, useLiveQuery } from "@tanstack/react-db";
 import { useQuery } from "@tanstack/react-query";
 import { useSelector } from "@tanstack/react-store";
 import { router } from "expo-router";
 import { memo, useCallback, useState } from "react";
-import { View } from "react-native";
+import { Image, View } from "react-native";
 import { toast } from "sonner-native";
 
 import { authAtom, signOut } from "@/auth/auth-store";
@@ -25,6 +25,7 @@ import { openScoring } from "@/scoring/active-session";
 import { SyncIssuesSummary, SyncStatusLine } from "@/sync/sync-status";
 import { usePendingSync } from "@/sync/use-sync-status";
 
+import scorekeeperLogo from "../../assets/icon.png";
 import { SessionStatusBadge } from "./session-status-badge";
 
 const SESSION_TYPE_LABELS = {
@@ -146,21 +147,34 @@ const Header = () => {
   };
 
   return (
-    <View className="flex-row items-start justify-between gap-3 pt-2">
-      <View className="flex-1 gap-1">
-        <Text variant="title">QuiverScore</Text>
-        <Text numberOfLines={1} variant="muted">
-          {email}
-        </Text>
+    <View className="flex-row items-center justify-between gap-3 pt-2">
+      <View className="min-w-0 flex-1 flex-row items-center gap-3">
+        <Image
+          accessible={false}
+          className="size-11 rounded-xl"
+          resizeMode="cover"
+          source={scorekeeperLogo}
+        />
+        <View className="min-w-0 flex-1 gap-1">
+          <Text numberOfLines={1} variant="large">
+            SSAIT_Scorekeeper
+          </Text>
+          <Text numberOfLines={1} variant="muted">
+            {email}
+          </Text>
+        </View>
       </View>
       <Button
         aria-busy={signingOut}
+        className="h-11 min-h-11"
         disabled={signingOut}
         onPress={handleSignOut}
         size="sm"
         variant="outline"
       >
-        <Text>{signingOut ? "Signing out…" : "Sign out"}</Text>
+        <Text numberOfLines={1}>
+          {signingOut ? "Signing out…" : "Sign out"}
+        </Text>
       </Button>
     </View>
   );
@@ -178,6 +192,7 @@ export const SessionList = () => {
     query: (query) =>
       query
         .from({ session: db.sessions })
+        .where(({ session }) => isNull(coalesce(session.trashed_at, null)))
         .leftJoin({ athlete: db.athletes }, ({ athlete, session }) =>
           eq(athlete.id, session.athlete_id)
         )
@@ -235,6 +250,13 @@ export const SessionList = () => {
             >
               <PlusIcon colorClassName="accent-primary-foreground" size={18} />
               <Text>New session</Text>
+            </Button>
+            <Button
+              className="h-11 self-start"
+              onPress={() => router.push("./analytics")}
+              variant="outline"
+            >
+              <Text>Performance analytics</Text>
             </Button>
             <SyncIssuesSummary />
             <ScheduledList />

@@ -36,7 +36,7 @@ export const DistributionTable = ({
     <div className="border tabular-nums">
       <Table>
         <TableCaption className="sr-only">
-          Where arrows land, by ring
+          Score distribution by ring
         </TableCaption>
         <TableHeader>
           <TableRow>

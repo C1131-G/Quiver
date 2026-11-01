@@ -30,6 +30,7 @@ import { scoreEnds } from "./session-score";
 import { RoundScorecard } from "./session-scorecard";
 import { SessionStatusBadge } from "./session-status-badge";
 import { describeSession, sessionTotals } from "./session-summary";
+import { SessionTrashButton } from "./session-trash-button";
 import type { SessionDetail as Session } from "./use-sessions";
 import { useCorrections, useSession } from "./use-sessions";
 
@@ -100,7 +101,7 @@ const SessionContent = ({
   // Metadata can only say "Session": the name is read in the browser, so the
   // tab title is synced here. Next resets it on the next navigation.
   useEffect(() => {
-    document.title = `${athleteName} — Quiver Dashboard`;
+    document.title = `${athleteName} — SSAIT_Scorekeeper`;
   }, [athleteName]);
   const correctedArrowIds = useMemo(
     () =>
@@ -119,6 +120,10 @@ const SessionContent = ({
         action={
           <>
             <SessionStatusBadge status={session.status} />
+            <SessionTrashButton
+              sessionId={sessionId}
+              title={session.title || athleteName}
+            />
             {editing ? null : (
               <Button
                 disabled={session.rounds.length === 0}

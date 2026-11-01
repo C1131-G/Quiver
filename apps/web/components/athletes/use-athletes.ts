@@ -152,3 +152,24 @@ export const useSetAthleteActive = () => {
       queryClient.invalidateQueries({ queryKey: athleteKeys.all }),
   });
 };
+
+/** Moves an athlete to reversible admin Trash. */
+export const useTrashAthlete = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await createClient()
+        .from("athletes")
+        .update({ trashed_at: new Date().toISOString() })
+        .eq("id", id);
+      if (error) {
+        throw new Error("Could not move this athlete to Trash.");
+      }
+    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: athleteKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ["trash"] }),
+      ]),
+  });
+};

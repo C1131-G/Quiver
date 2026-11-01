@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Collection } from "@tanstack/react-db";
 import { createTransaction } from "@tanstack/react-db";
 import type { Database } from "@workspace/shared/database.types";
+import { z } from "zod";
 
 import type { SyncedTable } from "@/db/rows";
 import type { ScorerDb } from "@/db/scorer-db";
@@ -13,13 +14,28 @@ import { planPull } from "./pull-plan";
 const SESSION_TREE = `
   athlete_id, category_id, completed_at, event_id, id, scorer_id,
   session_date, session_type, started_at, status, template_id, title,
+  trashed_at,
   updated_at, venue,
   rounds (
     arrows_per_end, distance_id, id, planned_ends, round_no, session_id,
     target_face_id,
-    ends ( end_no, id, round_id, arrows ( arrow_no, end_id, id, updated_at, value ) )
+    ends ( end_no, id, round_id, arrows (
+      arrow_diameter_mm, arrow_no, end_id, id, target_layout_version,
+      target_x, target_y, updated_at, value
+    ) )
   )
 `;
+const TRASH_MARKER_PAGE_SIZE = 500;
+const trashMarkerSchema = z.object({
+  id: z.uuid(),
+  trashed_at: z.iso.datetime({ offset: true }),
+});
+
+type TrashMarker = z.infer<typeof trashMarkerSchema>;
+interface SessionTrashMarker {
+  id: string;
+  trashed_at: string | null;
+}
 
 /** Inserts rows the phone lacks and overwrites the ones it has. */
 const putAll = <TRow extends { id: string }>(
@@ -38,7 +54,11 @@ const putAll = <TRow extends { id: string }>(
 };
 
 /** Writes pulled rows to the phone only; nothing here is queued to send. */
-const applyPull = async (db: ScorerDb, changes: PullChanges) => {
+const applyPull = async (
+  db: ScorerDb,
+  changes: PullChanges,
+  trashMarkers: readonly SessionTrashMarker[]
+) => {
   const transaction = createTransaction({
     autoCommit: false,
     mutationFn: async ({ transaction: pending }) => {
@@ -61,6 +81,14 @@ const applyPull = async (db: ScorerDb, changes: PullChanges) => {
     putAll(db.rounds, changes.rounds.put);
     putAll(db.ends, changes.ends.put);
     putAll(db.arrows, changes.arrows.put);
+    for (const marker of trashMarkers) {
+      const session = db.sessions.get(marker.id);
+      if (session && session.trashed_at !== marker.trashed_at) {
+        db.sessions.update(marker.id, (draft) => {
+          draft.trashed_at = marker.trashed_at;
+        });
+      }
+    }
   });
   if (transaction.mutations.length === 0) {
     transaction.rollback();
@@ -70,38 +98,63 @@ const applyPull = async (db: ScorerDb, changes: PullChanges) => {
 };
 
 /**
- * Brings the scorer's open sessions from the server: those still in
- * progress there, and any the phone still has open, in case they were
- * finished elsewhere. Sessions the server refused a send for are left alone.
+ * Brings the scorer's complete session history from the server in pages.
+ * Pulling every session keeps SSAIT_Scorekeeper analytics available offline.
+ * Sessions the server refused a send for are left alone.
  */
 export const pullOpenSessions = async (
   client: SupabaseClient<Database>,
   db: ScorerDb,
   userId: string
 ) => {
-  const openHere = [...db.sessions.values()].flatMap((session) =>
-    session.status === "in_progress" ? [session.id] : []
-  );
-  const openFilter =
-    openHere.length > 0
-      ? `status.eq.in_progress,id.in.(${openHere.join(",")})`
-      : "status.eq.in_progress";
-
-  const { data, error, status } = await client
-    .from("sessions")
-    .select(SESSION_TREE)
-    .eq("scorer_id", userId)
-    .or(openFilter);
-  if (error) {
-    throw toSyncError(status, error);
+  const trees = [];
+  const pageSize = 500;
+  for (let from = 0; ; from += pageSize) {
+    // The next offset depends on this page's length, so pages stay sequential.
+    // oxlint-disable-next-line eslint/no-await-in-loop -- next offset depends on prior page length
+    const { data, error, status } = await client
+      .from("sessions")
+      .select(SESSION_TREE)
+      .eq("scorer_id", userId)
+      .is("trashed_at", null)
+      .order("id", { ascending: true })
+      .range(from, from + pageSize - 1);
+    if (error) {
+      throw toSyncError(status, error);
+    }
+    trees.push(...data);
+    if (data.length < pageSize) {
+      break;
+    }
   }
 
-  const trees = data.filter((tree) => !db.syncIssues.has(tree.id));
+  const trashedSessions: TrashMarker[] = [];
+  for (let from = 0; ; from += TRASH_MARKER_PAGE_SIZE) {
+    // The next offset depends on this page's length, so pages stay sequential.
+    // oxlint-disable-next-line eslint/no-await-in-loop -- next offset depends on prior page length
+    const { data, error, status } = await client
+      .rpc("scorer_trashed_sessions")
+      .order("id", { ascending: true })
+      .range(from, from + TRASH_MARKER_PAGE_SIZE - 1);
+    if (error) {
+      throw toSyncError(status, error);
+    }
+    trashedSessions.push(...z.array(trashMarkerSchema).parse(data));
+    if (data.length < TRASH_MARKER_PAGE_SIZE) {
+      break;
+    }
+  }
+
+  const acceptedTrees = trees.filter((tree) => !db.syncIssues.has(tree.id));
+  const trashMarkers: SessionTrashMarker[] = [
+    ...trees.map(({ id, trashed_at }) => ({ id, trashed_at })),
+    ...trashedSessions,
+  ];
   const isPending = (table: SyncedTable, id: string) =>
     db.outbox.has(`${table}:${id}`);
   // Planned and applied in one go, so no tap lands in between.
   const changes = planPull(
-    trees,
+    acceptedTrees,
     {
       arrows: [...db.arrows.values()],
       ends: [...db.ends.values()],
@@ -110,5 +163,5 @@ export const pullOpenSessions = async (
     },
     isPending
   );
-  await applyPull(db, changes);
+  await applyPull(db, changes, trashMarkers);
 };

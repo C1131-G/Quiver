@@ -1,5 +1,5 @@
 appId: com.cibi.quiver-dashboard
-productName: Quiver Dashboard
+productName: SSAIT_Scorekeeper
 copyright: Copyright © 2026 CIBI
 
 directories:
@@ -37,7 +37,7 @@ electronLanguages:
 npmRebuild: false
 
 # One predictable name per platform/arch so release assets are unambiguous.
-artifactName: Quiver-Dashboard-${version}-${os}-${arch}.${ext}
+artifactName: SSAIT_Scorekeeper-${version}-${os}-${arch}.${ext}
 
 publish:
   provider: github
@@ -59,4 +59,4 @@ nsis:
   perMachine: false
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Quiver Dashboard
+  shortcutName: SSAIT_Scorekeeper

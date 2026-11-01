@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const ChevronIcon = withUniwind(ChevronRight);
 
 /**
- * A tappable row on a card surface: square, with Quiver Dashboard's hairline
+ * A tappable row on a card surface: square, with SSAIT_Scorekeeper's hairline
  * card edge. Rows that open a screen end in a chevron.
  */
 export const ListRow = ({

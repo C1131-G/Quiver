@@ -6,7 +6,7 @@ const { withUniwindConfig } = require("uniwind/metro");
 const config = getDefaultConfig(__dirname);
 
 /*
- * The workspace hoists one React for Quiver Dashboard, while React Native
+ * The workspace hoists one React for SSAIT_Scorekeeper's web workspace, while React Native
  * needs the exact version it was built with, installed next to this app.
  * Every import of react resolves here, so the app never loads two copies.
  */

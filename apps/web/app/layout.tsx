@@ -15,7 +15,7 @@ const fontMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Quiver Dashboard", template: "%s — Quiver Dashboard" },
+  title: { default: "SSAIT_Scorekeeper", template: "%s — SSAIT_Scorekeeper" },
 };
 
 const RootLayout = ({

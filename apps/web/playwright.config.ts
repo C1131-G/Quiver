@@ -43,7 +43,7 @@ if (process.env.CI) {
 }
 
 /**
- * Instant-navigation rig for the Quiver dashboard. The web server builds and
+ * Instant-navigation rig for SSAIT_Scorekeeper. The web server builds and
  * serves a production Next.js build with the testing API exposed, so the
  * locked `instant()` specs below run against prefetched App Shells rather
  * than dev-mode behavior. See instant-nav.rig.md for the full loop.

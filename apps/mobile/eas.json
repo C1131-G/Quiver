@@ -1,29 +1,26 @@
 {
   "cli": {
-    "version": ">= 17.0.0",
-    "appVersionSource": "local"
+    "version": ">= 27.2.0",
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      },
-      "bun": "1.4.0"
+      "distribution": "internal"
     },
     "preview": {
       "distribution": "internal",
-      "android": {
-        "buildType": "apk"
-      },
-      "channel": "preview",
-      "bun": "1.4.0"
+      "bun": "1.4.0",
+      "autoIncrement": true
+    },
+    "ios-simulator": {
+      "extends": "preview",
+      "ios": {
+        "simulator": true
+      }
     },
     "production": {
-      "autoIncrement": true,
-      "channel": "production",
-      "bun": "1.4.0"
+      "autoIncrement": true
     }
   },
   "submit": {

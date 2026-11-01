@@ -8,6 +8,7 @@ import {
   GearIcon,
   UserGearIcon,
   UsersThreeIcon,
+  TrashIcon,
 } from "@phosphor-icons/react";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 import {
@@ -26,7 +27,8 @@ interface NavigationItem {
     | "/schedule"
     | "/athletes"
     | "/scorers"
-    | "/settings";
+    | "/settings"
+    | "/trash";
   icon: PhosphorIcon;
   label: string;
 }
@@ -38,6 +40,7 @@ const items: NavigationItem[] = [
   { href: "/schedule", icon: CalendarDotsIcon, label: "Schedule" },
   { href: "/athletes", icon: UsersThreeIcon, label: "Athletes" },
   { href: "/scorers", icon: UserGearIcon, label: "Scorers" },
+  { href: "/trash", icon: TrashIcon, label: "Trash" },
   { href: "/settings", icon: GearIcon, label: "Settings" },
 ];
 

@@ -31,8 +31,8 @@ import { readText, useAccountForm } from "./use-account-form";
 import type { AppRole } from "./use-scorers";
 
 const ROLE_ITEMS: { label: string; value: AppRole }[] = [
-  { label: "Scorer (QuiverScore)", value: "scorer" },
-  { label: "Admin (Quiver Dashboard)", value: "admin" },
+  { label: "Scorer (SSAIT_Scorekeeper)", value: "scorer" },
+  { label: "Admin (SSAIT_Scorekeeper)", value: "admin" },
 ];
 
 const toCreateRequest = (form: FormData) => ({
@@ -78,8 +78,8 @@ const CreateUserForm = ({ onSaved }: { onSaved: () => void }) => {
       <DialogHeader>
         <DialogTitle>Add scorer</DialogTitle>
         <DialogDescription>
-          Scorers sign in on QuiverScore only. Share the login ID and password
-          with them directly.
+          Scorers sign in on SSAIT_Scorekeeper only. Share the login ID and
+          password with them directly.
         </DialogDescription>
       </DialogHeader>
       <FieldGroup>

@@ -28,9 +28,9 @@ insert into public.distances (meters) values
   (18), (20), (25), (30), (40), (50), (60), (70), (90);
 
 insert into public.target_faces (name, diameter_cm, lowest_score, sort_order) values
-  ('122 cm', 122, 1, 1),
+  ('WA Full (122 cm)', 122, 1, 1),
   ('80 cm', 80, 1, 2),
-  ('80 cm 6-ring', 80, 5, 3),
+  ('WA 6 ring (80 cm)', 80, 5, 3),
   ('60 cm', 60, 1, 4),
   ('40 cm', 40, 1, 5),
   ('40 cm triple spot', 40, 6, 6);
@@ -86,16 +86,16 @@ select v.id_no, v.aai_no, v.full_name, v.gender::public.gender,
   (select id from public.distances where meters = v.meters),
   (select id from public.target_faces where name = v.face)
 from (values
-  ('ATH-001', 'AAI-10231', 'Aarav Sharma',   'male',   'Senior (19+)',           'Recurve',      70, '122 cm'),
-  ('ATH-002', 'AAI-10232', 'Diya Patel',     'female', 'Senior (19+)',           'Recurve',      70, '122 cm'),
-  ('ATH-003', 'AAI-10233', 'Kabir Singh',    'male',   'Junior (U19)',           'Compound',     50, '80 cm 6-ring'),
-  ('ATH-004', 'AAI-10234', 'Ananya Reddy',   'female', 'Junior (U19)',           'Compound',     50, '80 cm 6-ring'),
-  ('ATH-005', 'AAI-10235', 'Vihaan Nair',    'male',   'Sub Junior (U17)',       'Recurve',      60, '122 cm'),
-  ('ATH-006', 'AAI-10236', 'Ishita Das',     'female', 'Sub Junior (U17)',       'Recurve',      60, '122 cm'),
+  ('ATH-001', 'AAI-10231', 'Aarav Sharma',   'male',   'Senior (19+)',           'Recurve',      70, 'WA Full (122 cm)'),
+  ('ATH-002', 'AAI-10232', 'Diya Patel',     'female', 'Senior (19+)',           'Recurve',      70, 'WA Full (122 cm)'),
+  ('ATH-003', 'AAI-10233', 'Kabir Singh',    'male',   'Junior (U19)',           'Compound',     50, 'WA 6 ring (80 cm)'),
+  ('ATH-004', 'AAI-10234', 'Ananya Reddy',   'female', 'Junior (U19)',           'Compound',     50, 'WA 6 ring (80 cm)'),
+  ('ATH-005', 'AAI-10235', 'Vihaan Nair',    'male',   'Sub Junior (U17)',       'Recurve',      60, 'WA Full (122 cm)'),
+  ('ATH-006', 'AAI-10236', 'Ishita Das',     'female', 'Sub Junior (U17)',       'Recurve',      60, 'WA Full (122 cm)'),
   ('ATH-007', 'AAI-10237', 'Arjun Mehta',    'male',   'Mini Sub Junior (U15)',  'Indian Round', 30, '80 cm'),
   ('ATH-008', 'AAI-10238', 'Saanvi Iyer',    'female', 'Mini Sub Junior (U15)',  'Indian Round', 30, '80 cm'),
-  ('ATH-009', 'AAI-10239', 'Rohan Gupta',    'male',   'Senior (19+)',           'Compound',     50, '80 cm 6-ring'),
-  ('ATH-010', null,        'Meera Joshi',    'female', 'Master (45+)',           'Barebow',      30, '122 cm')
+  ('ATH-009', 'AAI-10239', 'Rohan Gupta',    'male',   'Senior (19+)',           'Compound',     50, 'WA 6 ring (80 cm)'),
+  ('ATH-010', null,        'Meera Joshi',    'female', 'Master (45+)',           'Barebow',      30, 'WA Full (122 cm)')
 ) as v (id_no, aai_no, full_name, gender, category, event, meters, face);
 
 -- ---------------------------------------------------------------------------
@@ -224,3 +224,9 @@ begin
   end loop;
 end;
 $$;
+
+-- SSAIT_Scorekeeper's additional WA target configurations.
+insert into public.target_faces (name, diameter_cm, lowest_score, sort_order) values
+  ('WA 5 Ring', 40, 6, 7),
+  ('WA vertical 3 spot', 40, 6, 8)
+on conflict (name) do nothing;

@@ -7,6 +7,8 @@ import { EditBar } from "./edit-bar";
 import { useEntryMode } from "./entry-mode-toggle";
 import { Keypad } from "./keypad";
 import { TargetFace } from "./target-face";
+import type { StoredTargetImpact, TargetImpact } from "./target-geometry";
+import { TargetZoomToggle } from "./target-zoom-toggle";
 
 /**
  * Everything below the scorecard: the keypad or the target while arrows are
@@ -18,26 +20,47 @@ export const EntryArea = ({
   canScore,
   close,
   edit,
+  faceDiameterCm,
+  faceName,
   lowestScore,
+  targetMarks,
+  targetExpanded,
+  onToggleTargetExpanded,
   onScore,
 }: {
   allShot: boolean;
   canScore: boolean;
   close: CloseSessionProps;
   edit: EditBarProps;
+  faceDiameterCm: number;
+  faceName: string;
   lowestScore: number;
-  onScore: (value: string) => void;
+  onToggleTargetExpanded: () => void;
+  onScore: (value: string, impact?: TargetImpact) => void;
+  targetExpanded: boolean;
+  targetMarks: readonly StoredTargetImpact[];
 }) => {
   const entryMode = useEntryMode();
   let entry: React.ReactNode = null;
   if (canScore) {
     entry =
       entryMode === "target" ? (
-        <TargetFace
-          disabled={false}
-          lowestScore={lowestScore}
-          onScore={onScore}
-        />
+        <View className="flex-1 gap-2">
+          <View className="flex-row justify-end">
+            <TargetZoomToggle
+              expanded={targetExpanded}
+              onPress={onToggleTargetExpanded}
+            />
+          </View>
+          <TargetFace
+            disabled={false}
+            faceDiameterCm={faceDiameterCm}
+            faceName={faceName}
+            lowestScore={lowestScore}
+            marks={targetMarks}
+            onScore={onScore}
+          />
+        </View>
       ) : (
         <Keypad disabled={false} lowestScore={lowestScore} onScore={onScore} />
       );

@@ -34,7 +34,7 @@ const LAST_RETRY_DELAY_MS = 60_000;
 const groupBySession = (entries: readonly OutboxEntry[]) => {
   const bySession = new Map<string, OutboxEntry[]>();
   const sorted = [...entries]
-    // oxlint-disable-next-line unicorn/no-array-sort -- toSorted() is unimplemented on the Hermes engine QuiverScore runs on
+    // oxlint-disable-next-line unicorn/no-array-sort -- toSorted() is unimplemented on the Hermes engine SSAIT_Scorekeeper runs on
     .sort((entryA, entryB) => entryA.queued_at.localeCompare(entryB.queued_at));
   for (const entry of sorted) {
     const group = bySession.get(entry.session_id) ?? [];

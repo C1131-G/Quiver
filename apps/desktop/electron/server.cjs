@@ -12,7 +12,7 @@ const {
   readPersistedPort,
 } = require("./ports.cjs");
 
-const PRODUCT_NAME = "Quiver Dashboard";
+const PRODUCT_NAME = "SSAIT_Scorekeeper";
 const WEB_ROOT = path.resolve(__dirname, "..", "..", "web");
 
 const isProduction = app.isPackaged || process.argv.includes("--production");

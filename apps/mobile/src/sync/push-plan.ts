@@ -106,7 +106,7 @@ export const planSessionPush = (
   if (session.status === "in_progress") {
     return {
       ...base,
-      // An unchanged session is not resent, so an edit made on Quiver
+      // An unchanged session is not resent, so an edit made on SSAIT_Scorekeeper
       // Dashboard is not overwritten; it is only checked.
       checkOpen: childWork && !sessionChanged,
       deleteSession: false,

@@ -100,7 +100,7 @@ export const SignInForm = () => {
         className="flex-1 justify-center px-6"
       >
         <View className="mb-10 gap-2">
-          <Text variant="h1">QuiverScore</Text>
+          <Text variant="h1">SSAIT_Scorekeeper</Text>
           <Text className="text-center" variant="muted">
             Sign in with your scorer account
           </Text>
@@ -135,7 +135,7 @@ export const SignInForm = () => {
             {(field) => (
               <View className="gap-2">
                 <Label nativeID="password-label">Password</Label>
-                {/* The eye sits inside the field, as in Quiver Dashboard. */}
+                {/* The eye sits inside the field, as in SSAIT_Scorekeeper. */}
                 <InputGroup className="h-12">
                   <InputGroupInput
                     accessibilityLabelledBy="password-label"

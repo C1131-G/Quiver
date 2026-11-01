@@ -41,7 +41,7 @@ const TemplatesEmpty = ({ filtered }: { filtered: boolean }) => (
         {filtered ? "Nothing scheduled ahead" : "No scheduled sessions yet"}
       </EmptyTitle>
       <EmptyDescription>
-        Schedule a session so scorers can start it in QuiverScore with the
+        Schedule a session so scorers can start it in SSAIT_Scorekeeper with the
         athletes and rounds already set.
       </EmptyDescription>
     </EmptyHeader>
@@ -51,7 +51,7 @@ const TemplatesEmpty = ({ filtered }: { filtered: boolean }) => (
 export const TemplatesPageSkeleton = () => (
   <div>
     <PageHeader
-      description="Sessions planned ahead. Scorers start them in QuiverScore, one per athlete, with the rounds filled in."
+      description="Sessions planned ahead. Scorers start them in SSAIT_Scorekeeper, one per athlete, with the rounds filled in."
       title="Schedule"
     />
     <div aria-busy="true" className="flex flex-col gap-2">
@@ -115,7 +115,7 @@ export const TemplatesPage = () => {
             Schedule session
           </Button>
         }
-        description="Sessions planned ahead. Scorers start them in QuiverScore, one per athlete, with the rounds filled in."
+        description="Sessions planned ahead. Scorers start them in SSAIT_Scorekeeper, one per athlete, with the rounds filled in."
         title="Schedule"
       />
 

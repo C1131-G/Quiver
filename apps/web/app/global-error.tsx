@@ -10,8 +10,8 @@ import { ErrorPanel } from "@/components/error-panel";
 const GlobalError = ({ retry }: { error: Error; retry: () => void }) => (
   <html lang="en">
     <body className="bg-background text-foreground grid min-h-dvh place-items-center font-sans antialiased">
-      <title>Quiver Dashboard</title>
-      <ErrorPanel onRetry={retry} title="Quiver Dashboard could not start" />
+      <title>SSAIT_Scorekeeper</title>
+      <ErrorPanel onRetry={retry} title="SSAIT_Scorekeeper could not start" />
     </body>
   </html>
 );

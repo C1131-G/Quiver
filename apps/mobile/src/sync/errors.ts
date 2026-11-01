@@ -20,11 +20,11 @@ export const NOT_FOUND = "not_found";
 const REJECTION_MESSAGES = new Map([
   [
     "42501",
-    "The server refused these scores. The session may have been submitted or changed in Quiver Dashboard, or your account switched off.",
+    "The server refused these scores. The session may have been submitted or changed in SSAIT_Scorekeeper, or your account switched off.",
   ],
   [
     NOT_OPEN,
-    "This session was submitted or cancelled in Quiver Dashboard, so these changes can't be added.",
+    "This session was submitted or cancelled in SSAIT_Scorekeeper, so these changes can't be added.",
   ],
   [NOT_FOUND, "This session is no longer on the server."],
 ]);

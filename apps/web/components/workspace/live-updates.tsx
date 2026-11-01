@@ -109,7 +109,7 @@ const subscribeToScores = (
 };
 
 /**
- * Keeps every score view current while scorers work in QuiverScore.
+ * Keeps every score view current while scorers work in SSAIT_Scorekeeper.
  * Supabase Realtime applies the same RLS as queries, so this sees exactly
  * the rows the admin can read.
  */

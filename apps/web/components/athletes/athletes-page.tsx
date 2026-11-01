@@ -29,6 +29,7 @@ import { AthleteActiveDialog } from "./athlete-active-dialog";
 import type { AthleteDialogKind } from "./athlete-columns";
 import { buildAthleteColumns } from "./athlete-columns";
 import { AthleteFormDialog } from "./athlete-dialogs";
+import { AthleteTrashDialog } from "./athlete-trash-dialog";
 import type { AthleteRow } from "./use-athletes";
 import { useAthletes, useLookups } from "./use-athletes";
 
@@ -76,7 +77,7 @@ const AthletesEmpty = ({ filtered }: { filtered: boolean }) => (
       <EmptyDescription>
         {filtered
           ? "Try a different search or clear the filters."
-          : "Add an athlete so scorers can select them in QuiverScore."}
+          : "Add an athlete so scorers can select them in SSAIT_Scorekeeper."}
       </EmptyDescription>
     </EmptyHeader>
   </Empty>
@@ -233,6 +234,11 @@ export const AthletesPage = () => {
         athlete={dialogAthlete}
         onOpenChange={closeDialog}
         open={dialogKind === "active"}
+      />
+      <AthleteTrashDialog
+        athlete={dialogAthlete}
+        onOpenChange={closeDialog}
+        open={dialogKind === "trash"}
       />
     </div>
   );

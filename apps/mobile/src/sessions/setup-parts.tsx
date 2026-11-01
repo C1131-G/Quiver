@@ -25,7 +25,7 @@ export const SectionLabel = ({ children }: { children: React.ReactNode }) => (
   </View>
 );
 
-/** A grouped card with Quiver Dashboard's square hairline edge. */
+/** A grouped card with SSAIT_Scorekeeper's square hairline edge. */
 export const Card = ({ children }: { children: React.ReactNode }) => (
   <View className="border-foreground/10 bg-card border">{children}</View>
 );

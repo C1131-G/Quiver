@@ -29,7 +29,7 @@ export const NOT_CONFIGURED =
   "Sign-in is not configured for this build. Contact your administrator.";
 
 const ADMIN_ACCOUNT =
-  "This is an admin account. Admins sign in to Quiver Dashboard on a computer; QuiverScore is for scorers.";
+  "This is an admin account. Admins sign in to SSAIT_Scorekeeper on a computer; SSAIT_Scorekeeper is for scorers.";
 
 const toScorer = (user: {
   email?: string | undefined;

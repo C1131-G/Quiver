@@ -49,6 +49,7 @@ next-env.d.ts
 
 # electron
 apps/desktop/release/
+apps/desktop/release-final*/
 !.env.example
 
 # untracked agent worktrees

@@ -76,7 +76,7 @@ const firstCell = (rounds: EditorRound[]): Cell | undefined => {
 
 /**
  * Admin editing for every round of a session, modelled on
- * QuiverScore: pick an arrow, press a score, the selection moves on. Changes are
+ * SSAIT_Scorekeeper: pick an arrow, press a score, the selection moves on. Changes are
  * drafts until saved together with one reason.
  */
 export const ScoreEditorPanel = ({

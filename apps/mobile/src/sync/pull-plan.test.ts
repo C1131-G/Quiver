@@ -20,6 +20,7 @@ const session: Session = {
   status: "in_progress",
   template_id: null,
   title: null,
+  trashed_at: null,
   updated_at: "2026-09-24T08:00:00+00:00",
   venue: "outdoor",
 };
@@ -37,6 +38,7 @@ const arrow = (id: string, value: string): Arrow => ({
   arrow_no: 1,
   end_id: "e1",
   id,
+  target_layout_version: 1,
   updated_at: "2026-09-24T08:01:00+00:00",
   value,
 });
@@ -44,6 +46,7 @@ const arrow = (id: string, value: string): Arrow => ({
 const tree = (arrows: Arrow[]): SessionTree => ({
   ...session,
   rounds: [{ ...round, ends: [{ ...end, arrows }] }],
+  trashed_at: null,
 });
 
 const snapshot = (rows: {

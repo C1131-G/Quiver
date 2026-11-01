@@ -49,7 +49,7 @@ const submitWarning = (cards: readonly RoundCard[]) => {
     };
   }
   return {
-    message: `${locked} An admin can still correct them in Quiver Dashboard.`,
+    message: `${locked} An admin can still correct them in SSAIT_Scorekeeper.`,
     title: "Submit this session?",
   };
 };
@@ -128,7 +128,7 @@ const useCloseSession = ({
     }
     Alert.alert(
       "Cancel this session?",
-      "Quiver Dashboard keeps its scores but leaves it out of every statistic. It can't be scored again.",
+      "SSAIT_Scorekeeper keeps its scores but leaves it out of every statistic. It can't be scored again.",
       [
         { style: "cancel", text: "Keep scoring" },
         { onPress: abandon, style: "destructive", text: "Cancel session" },

@@ -14,9 +14,13 @@ import type {
  */
 export const columnsOf = {
   arrows: (row: Arrow): Arrow => ({
+    arrow_diameter_mm: row.arrow_diameter_mm ?? null,
     arrow_no: row.arrow_no,
     end_id: row.end_id,
     id: row.id,
+    target_layout_version: row.target_layout_version ?? 1,
+    target_x: row.target_x ?? null,
+    target_y: row.target_y ?? null,
     updated_at: row.updated_at,
     value: row.value,
   }),

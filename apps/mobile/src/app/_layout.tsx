@@ -18,7 +18,7 @@ import { SyncRunner } from "@/sync/sync-runner";
 
 const Loading = () => (
   <View className="bg-background flex-1 items-center justify-center">
-    <ActivityIndicator accessibilityLabel="Loading QuiverScore" />
+    <ActivityIndicator accessibilityLabel="Loading SSAIT_Scorekeeper" />
   </View>
 );
 
@@ -68,6 +68,10 @@ const RootLayout = () => {
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Protected guard={signedIn}>
                   <Stack.Screen name="index" />
+                  <Stack.Screen
+                    name="analytics"
+                    options={{ headerShown: true, title: "Performance" }}
+                  />
                   <Stack.Screen
                     name="new-session/index"
                     options={{ headerShown: true, title: "Choose athlete" }}

@@ -187,7 +187,7 @@ const AthleteForm = ({
         <DialogTitle>{editing ? "Edit athlete" : "Add athlete"}</DialogTitle>
         <DialogDescription>
           Scorers pick from active athletes when they start a session in
-          QuiverScore.
+          SSAIT_Scorekeeper.
         </DialogDescription>
       </DialogHeader>
       <FieldGroup>

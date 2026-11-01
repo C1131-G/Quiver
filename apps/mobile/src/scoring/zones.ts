@@ -9,7 +9,7 @@ interface Zone {
   background: string;
   /**
    * An edge, only on the rings that could vanish into the page (white in
-   * light mode, black in dark), as Quiver Dashboard's ArrowValue does.
+   * light mode, black in dark), as SSAIT_Scorekeeper's ArrowValue does.
    */
   edge: string;
   text: string;

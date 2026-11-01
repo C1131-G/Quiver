@@ -69,7 +69,7 @@ export const buildWorkbook = async <Rows extends readonly unknown[]>(
 ) => {
   const { Workbook: ExcelWorkbook } = await import("exceljs");
   const workbook = new ExcelWorkbook();
-  workbook.creator = "Quiver Dashboard";
+  workbook.creator = "SSAIT_Scorekeeper";
   workbook.created = new Date();
   for (const sheet of sheets) {
     addSheet(workbook, sheet);

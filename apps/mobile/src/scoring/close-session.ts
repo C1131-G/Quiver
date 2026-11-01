@@ -102,7 +102,7 @@ const discardLocally = async (db: ScorerDb, sessionId: string) => {
 
 /**
  * Stops scoring the session. One the server never had is deleted from the
- * phone; one it may have is cancelled, so it stays on Quiver Dashboard but
+ * phone; one it may have is cancelled, so it stays on SSAIT_Scorekeeper but
  * counts in no statistic. Decided at the moment of the tap, since a send
  * can start while the scorer is confirming.
  */

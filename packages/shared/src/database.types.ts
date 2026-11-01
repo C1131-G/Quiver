@@ -6,7 +6,12 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
-export interface Database {
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.17";
+  };
   public: {
     Tables: {
       arrow_corrections: {
@@ -96,6 +101,7 @@ export interface Database {
       };
       arrows: {
         Row: {
+          arrow_diameter_mm: number | null;
           arrow_no: number;
           created_at: string;
           end_id: string;
@@ -103,10 +109,14 @@ export interface Database {
           is_ten_plus_x: boolean | null;
           is_x: boolean | null;
           points: number | null;
+          target_layout_version: number;
+          target_x: number | null;
+          target_y: number | null;
           updated_at: string;
           value: string;
         };
         Insert: {
+          arrow_diameter_mm?: number | null;
           arrow_no: number;
           created_at?: string;
           end_id: string;
@@ -114,10 +124,14 @@ export interface Database {
           is_ten_plus_x?: boolean | null;
           is_x?: boolean | null;
           points?: number | null;
+          target_layout_version?: number;
+          target_x?: number | null;
+          target_y?: number | null;
           updated_at?: string;
           value: string;
         };
         Update: {
+          arrow_diameter_mm?: number | null;
           arrow_no?: number;
           created_at?: string;
           end_id?: string;
@@ -125,6 +139,9 @@ export interface Database {
           is_ten_plus_x?: boolean | null;
           is_x?: boolean | null;
           points?: number | null;
+          target_layout_version?: number;
+          target_x?: number | null;
+          target_y?: number | null;
           updated_at?: string;
           value?: string;
         };
@@ -152,6 +169,7 @@ export interface Database {
           id_no: string;
           is_active: boolean;
           target_face_id: number;
+          trashed_at: string | null;
           updated_at: string;
         };
         Insert: {
@@ -167,6 +185,7 @@ export interface Database {
           id_no: string;
           is_active?: boolean;
           target_face_id: number;
+          trashed_at?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -182,6 +201,7 @@ export interface Database {
           id_no?: string;
           is_active?: boolean;
           target_face_id?: number;
+          trashed_at?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -546,6 +566,7 @@ export interface Database {
           status: Database["public"]["Enums"]["session_status"];
           template_id: string | null;
           title: string | null;
+          trashed_at: string | null;
           updated_at: string;
           venue: Database["public"]["Enums"]["venue"];
         };
@@ -564,6 +585,7 @@ export interface Database {
           status?: Database["public"]["Enums"]["session_status"];
           template_id?: string | null;
           title?: string | null;
+          trashed_at?: string | null;
           updated_at?: string;
           venue: Database["public"]["Enums"]["venue"];
         };
@@ -582,6 +604,7 @@ export interface Database {
           status?: Database["public"]["Enums"]["session_status"];
           template_id?: string | null;
           title?: string | null;
+          trashed_at?: string | null;
           updated_at?: string;
           venue?: Database["public"]["Enums"]["venue"];
         };
@@ -869,6 +892,13 @@ export interface Database {
           value: string;
         }[];
       };
+      scorer_trashed_sessions: {
+        Args: never;
+        Returns: {
+          id: string;
+          trashed_at: string;
+        }[];
+      };
     };
     Enums: {
       app_role: "admin" | "scorer";
@@ -881,7 +911,7 @@ export interface Database {
       [_ in never]: never;
     };
   };
-}
+};
 
 type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 

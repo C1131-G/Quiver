@@ -14,6 +14,9 @@ export type EntryMode = "keypad" | "target";
 /** How arrows are entered, kept while the scorer moves between athletes. */
 export const entryModeAtom = createAtom<EntryMode>("keypad");
 
+/** The scorer's selected physical arrow diameter, shared across session tabs. */
+export const arrowDiameterAtom = createAtom(6);
+
 export const showSession = (sessionId: string) => {
   activeSessionAtom.set({ sessionId });
 };

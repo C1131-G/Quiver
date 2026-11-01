@@ -9,6 +9,7 @@ import { useScorerDb } from "@/db/scorer-db-context";
 export interface RoundCard {
   distanceMeters: number | null;
   ends: Map<number, { arrows: Arrow[]; end: End }>;
+  faceDiameterCm: number;
   faceName: string;
   lowestScore: number;
   nextEndNo: number | null;
@@ -148,6 +149,7 @@ export const useScorecard = (sessionId: string) => {
       result.push({
         distanceMeters: meters.get(round.distance_id) ?? null,
         ends: roundEnds,
+        faceDiameterCm: face?.diameter_cm ?? 40,
         faceName: face?.name ?? "",
         lowestScore: face?.lowest_score ?? 1,
         nextEndNo: nextEndToScore(plan, scored),

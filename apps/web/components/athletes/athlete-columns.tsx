@@ -1,6 +1,6 @@
 "use client";
 
-import { DotsThreeIcon } from "@phosphor-icons/react";
+import { DotsThreeIcon, TrashIcon } from "@phosphor-icons/react";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -15,7 +15,7 @@ import { createDataTableColumnHelper } from "@/components/data-table/data-table-
 
 import type { AthleteRow } from "./use-athletes";
 
-export type AthleteDialogKind = "form" | "active";
+export type AthleteDialogKind = "form" | "active" | "trash";
 
 const column = createDataTableColumnHelper<AthleteRow>();
 
@@ -107,6 +107,13 @@ export const buildAthleteColumns = (
                 variant={row.original.is_active ? "destructive" : "default"}
               >
                 {row.original.is_active ? "Deactivate" : "Reactivate"}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => openDialog("trash", row.original)}
+                variant="destructive"
+              >
+                <TrashIcon aria-hidden="true" data-icon="inline-start" />
+                Move to Trash
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

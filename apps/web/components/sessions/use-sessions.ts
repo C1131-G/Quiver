@@ -134,6 +134,29 @@ export const sessionQuery = (sessionId: string) =>
 export const useSession = (sessionId: string) =>
   useQuery(sessionQuery(sessionId));
 
+/** Moves a session into reversible, dashboard-admin Trash. */
+export const useTrashSession = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (sessionId: string) => {
+      const { error } = await createClient()
+        .from("sessions")
+        .update({ trashed_at: new Date().toISOString() })
+        .eq("id", sessionId);
+      if (error) {
+        throw new Error("Could not move this session to Trash.");
+      }
+    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: sessionKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ["trash"] }),
+        queryClient.invalidateQueries({ queryKey: performanceKeys.all }),
+        queryClient.invalidateQueries({ queryKey: compareKeys.all }),
+      ]),
+  });
+};
+
 const fetchCorrections = async (sessionId: string) => {
   const { data: corrections, error } = await createClient()
     .from("arrow_corrections")
