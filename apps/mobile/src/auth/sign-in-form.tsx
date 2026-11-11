@@ -56,7 +56,7 @@ const PasswordToggle = ({
 }) => (
   <InputGroupButton
     aria-checked={visible}
-    aria-label="Show password"
+    aria-label={visible ? "Hide password" : "Show password"}
     onPress={onToggle}
     role="switch"
   >

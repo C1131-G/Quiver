@@ -10,33 +10,23 @@ import { useScorerDb } from "@/db/scorer-db-context";
 import { cn } from "@/lib/utils";
 
 import { syncAtom } from "./engine";
+import { plural, syncStatusLabel } from "./sync-status-label";
 import { retrySession, usePendingSync } from "./use-sync-status";
-
-const plural = (count: number, word: string) =>
-  `${count} ${word}${count === 1 ? "" : "s"}`;
 
 /** One quiet line on what has reached the server. Never blocks scoring. */
 export const SyncStatusLine = () => {
   const { online, phase } = useSelector(syncAtom, (state) => state);
   const { waitingEnds, waitingSessions } = usePendingSync();
 
-  let label = online ? "All scores sent" : "Offline · all scores sent";
-  if (waitingSessions.size > 0) {
-    const waiting =
-      waitingEnds > 0 ? plural(waitingEnds, "end") : "Session details";
-    if (!online) {
-      label = `Offline · ${waiting} waiting to send`;
-    } else if (phase === "sending") {
-      label = `Sending ${waiting.toLowerCase()}…`;
-    } else if (phase === "retrying") {
-      label = `Can't reach the server · ${waiting} waiting`;
-    } else {
-      label = `${waiting} waiting to send`;
-    }
-  }
+  const label = syncStatusLabel({
+    online,
+    phase,
+    waitingEnds,
+    waitingSessions: waitingSessions.size,
+  });
 
   // The dot repeats what the words say, for a glance from arm's length.
-  const settled = online && waitingSessions.size === 0;
+  const settled = online && phase === "idle" && waitingSessions.size === 0;
 
   return (
     <View className="flex-row items-center gap-2">

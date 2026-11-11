@@ -62,12 +62,12 @@ const PerformanceHeader = ({
         <Text variant="stat">Sessions</Text>
         <Text variant="figure">{sessions}</Text>
       </View>
-      <View className="bg-border w-px" />
+      <View className="bg-foreground/10 w-px" />
       <View className="flex-1 gap-1 p-3">
         <Text variant="stat">Points</Text>
         <Text variant="figure">{points}</Text>
       </View>
-      <View className="bg-border w-px" />
+      <View className="bg-foreground/10 w-px" />
       <View className="flex-1 gap-1 p-3">
         <Text variant="stat">Average</Text>
         <Text variant="figure">{shot === 0 ? "–" : average.toFixed(1)}</Text>

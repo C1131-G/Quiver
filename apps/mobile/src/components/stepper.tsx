@@ -34,7 +34,7 @@ export const Stepper = ({
       >
         <MinusIcon colorClassName="accent-foreground" size={16} />
       </Button>
-      <View className="bg-border h-full w-px" />
+      <View className="bg-foreground/10 h-full w-px" />
       <Text
         aria-label={`${label}: ${value}`}
         aria-live="polite"
@@ -43,7 +43,7 @@ export const Stepper = ({
       >
         {value}
       </Text>
-      <View className="bg-border h-full w-px" />
+      <View className="bg-foreground/10 h-full w-px" />
       <Button
         aria-label={`More ${label.toLowerCase()}`}
         disabled={value >= max}

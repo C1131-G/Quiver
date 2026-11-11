@@ -52,11 +52,11 @@ export const StatsStrip = ({ cards }: { cards: readonly RoundCard[] }) => {
         value={`${total}/${planned * MAX_POINTS_PER_ARROW}`}
         className="flex-[1.6]"
       />
-      <View className="bg-border w-px" />
+      <View className="bg-foreground/10 w-px" />
       <Cell label="Avg" value={average} />
-      <View className="bg-border w-px" />
+      <View className="bg-foreground/10 w-px" />
       <Cell label="10+X" value={String(tenPlusX)} />
-      <View className="bg-border w-px" />
+      <View className="bg-foreground/10 w-px" />
       <Cell label="X" value={String(xCount)} />
     </View>
   );
