@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 import { useState } from "react";
-import { Pressable, useWindowDimensions, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { ScoreDistribution } from "@/analytics/score-distribution";
 import { StyledSafeAreaView } from "@/components/styled";
@@ -11,7 +11,7 @@ import { usePendingSync } from "@/sync/use-sync-status";
 
 import { SessionMenuButton } from "./close-session-buttons";
 import { EntryArea } from "./entry-area";
-import { EntryModeToggle, useEntryMode } from "./entry-mode-toggle";
+import { EntryModeToggle } from "./entry-mode-toggle";
 import { ScorecardSummary } from "./scorecard-summary";
 import {
   currentRoundIndex,
@@ -39,14 +39,11 @@ export const ScoringScreen = ({
   tabs: readonly SessionTab[];
 }) => {
   const { db } = useScorerDb();
-  const { height } = useWindowDimensions();
   const { cards, session } = useScorecard(sessionId);
-  const entryMode = useEntryMode();
   const syncIssue = usePendingSync().issuesBySession.get(sessionId);
   // null follows the scoring: the round and end still to be shot.
   const [chosenRoundIndex, setChosenRoundIndex] = useState<number | null>(null);
   const [chosenEndNo, setChosenEndNo] = useState<number | null>(null);
-  const [targetExpanded, setTargetExpanded] = useState(false);
   const [distributionOpen, setDistributionOpen] = useState<boolean>();
 
   const roundIndex = chosenRoundIndex ?? currentRoundIndex(cards);
@@ -68,7 +65,6 @@ export const ScoringScreen = ({
     setChosenEndNo,
     setChosenRoundIndex,
     setDistributionOpen,
-    setTargetExpanded,
     targetEndNo,
     targetShot,
   });
@@ -102,8 +98,13 @@ export const ScoringScreen = ({
     setChosenEndNo((current) => (current === endNo ? null : endNo));
   };
 
-  const { confirmClearEnd, handleDeleteArrow, handleScore, handleUndo } =
-    actions;
+  const {
+    confirmClearEnd,
+    handleDeleteArrow,
+    handleMoveArrow,
+    handleScore,
+    handleUndo,
+  } = actions;
 
   const prompt = promptFor({
     arrowsPerEnd: card.round.arrows_per_end,
@@ -111,7 +112,6 @@ export const ScoringScreen = ({
     targetEndNo,
     targetShot,
   });
-  const showExpandedTarget = targetExpanded && entryMode === "target";
   const canShowDistribution =
     session?.status !== "cancelled" && distribution.scoredRounds >= 2;
   const showDistribution = distributionOpen ?? canShowDistribution;
@@ -132,10 +132,7 @@ export const ScoringScreen = ({
       <View className="flex-1 gap-2 p-3">
         {syncIssue ? <SyncIssueNotice issue={syncIssue} /> : null}
         <ScorecardSummary
-          athleteTabs={tabs.length > 1}
           cards={cards}
-          expanded={showExpandedTarget}
-          height={height}
           onSelectEnd={selectEnd}
           onSelectRound={selectRound}
           roundIndex={roundIndex}
@@ -153,7 +150,7 @@ export const ScoringScreen = ({
           {canScore ? <EntryModeToggle /> : null}
           {readOnly ? null : <SessionMenuButton {...closeProps} />}
         </View>
-        {canShowDistribution && !showExpandedTarget ? (
+        {canShowDistribution ? (
           <View className="border-border gap-2 border p-2">
             <Pressable
               accessibilityRole="button"
@@ -178,8 +175,10 @@ export const ScoringScreen = ({
         {readOnly ? null : (
           <EntryArea
             allShot={cards.every((round) => round.nextEndNo === null)}
+            arrowsPerEnd={card.round.arrows_per_end}
             canScore={canScore}
             close={closeProps}
+            currentEndNo={targetEndNo ?? 1}
             edit={{
               canEditEnd: editableEndNo !== null,
               canUndo: arrowProgress(cards).shot > 0,
@@ -190,12 +189,10 @@ export const ScoringScreen = ({
             lowestScore={card.lowestScore}
             faceDiameterCm={card.faceDiameterCm}
             faceName={card.faceName}
-            targetMarks={targetMarks}
-            targetExpanded={showExpandedTarget}
-            onToggleTargetExpanded={() =>
-              setTargetExpanded((expanded) => !expanded)
-            }
+            onMove={handleMoveArrow}
             onScore={handleScore}
+            shot={targetShot}
+            targetMarks={targetMarks}
           />
         )}
       </View>

@@ -14,6 +14,7 @@ import type { ScorerDb } from "@/db/scorer-db";
 import {
   clearEnd,
   deleteLastArrow,
+  moveArrow,
   scoreArrow,
   undoLastArrow,
 } from "./actions";
@@ -32,7 +33,6 @@ export const useScoringScreenActions = ({
   setChosenEndNo,
   setChosenRoundIndex,
   setDistributionOpen,
-  setTargetExpanded,
   targetEndNo,
   targetShot,
 }: {
@@ -44,7 +44,6 @@ export const useScoringScreenActions = ({
   setChosenEndNo: Dispatch<SetStateAction<number | null>>;
   setChosenRoundIndex: Dispatch<SetStateAction<number | null>>;
   setDistributionOpen: Dispatch<SetStateAction<boolean | undefined>>;
-  setTargetExpanded: Dispatch<SetStateAction<boolean>>;
   targetEndNo: number | null;
   targetShot: number;
 }) => {
@@ -70,7 +69,6 @@ export const useScoringScreenActions = ({
         if (!saved) {
           return;
         }
-        setTargetExpanded(false);
         if (finishesEnd) {
           if (finishesRound && distributionRoundCount + 1 >= 2) {
             setDistributionOpen(true);
@@ -92,10 +90,22 @@ export const useScoringScreenActions = ({
       setChosenEndNo,
       setChosenRoundIndex,
       setDistributionOpen,
-      setTargetExpanded,
       targetEndNo,
       targetShot,
     ]
+  );
+
+  const handleMoveArrow = useCallback(
+    async (arrowId: string, value: string, impact: TargetImpact) => {
+      try {
+        if (await moveArrow(db, arrowId, value, impact)) {
+          impactAsync(ImpactFeedbackStyle.Light);
+        }
+      } catch {
+        toast.error(SAVE_FAILED);
+      }
+    },
+    [db]
   );
 
   const handleDeleteArrow = useCallback(async () => {
@@ -151,5 +161,11 @@ export const useScoringScreenActions = ({
     );
   }, [card, db, editableEndNo, setChosenEndNo]);
 
-  return { confirmClearEnd, handleDeleteArrow, handleScore, handleUndo };
+  return {
+    confirmClearEnd,
+    handleDeleteArrow,
+    handleMoveArrow,
+    handleScore,
+    handleUndo,
+  };
 };

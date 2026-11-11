@@ -2,6 +2,7 @@ import { gte, useLiveQuery } from "@tanstack/react-db";
 import { router } from "expo-router";
 import { View } from "react-native";
 
+import { EmptyState } from "@/components/empty-state";
 import { ListRow } from "@/components/list-row";
 import { Badge } from "@/components/ui/badge";
 import { Text } from "@/components/ui/text";
@@ -31,7 +32,11 @@ export const ScheduledList = () => {
   });
 
   if (templates.length === 0) {
-    return null;
+    return (
+      <EmptyState>
+        Nothing scheduled. Ask an admin to schedule a session; it appears here.
+      </EmptyState>
+    );
   }
 
   return (

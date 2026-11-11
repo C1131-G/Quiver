@@ -23,6 +23,7 @@ export interface LocalSnapshot {
   ends: readonly End[];
   get: (table: SyncedTable, id: string) => SyncedRow | undefined;
   rounds: readonly Round[];
+  sessions: readonly Session[];
 }
 
 interface TableChanges<TRow> {
@@ -67,6 +68,58 @@ const flatten = (trees: readonly SessionTree[]) => {
 };
 
 /**
+ * Sessions on the phone the server no longer gives this scorer: an admin
+ * moved them to another scorer or deleted them. A session with a change
+ * still waiting to be sent stays, so nothing unsent is lost.
+ */
+const movedAway = (
+  local: LocalSnapshot,
+  keepIds: ReadonlySet<string>,
+  isPending: (table: SyncedTable, id: string) => boolean
+) => {
+  const sessions = new Set<string>();
+  const rounds = new Set<string>();
+  const ends = new Set<string>();
+  const arrows: string[] = [];
+  for (const row of local.sessions) {
+    if (keepIds.has(row.id)) {
+      continue;
+    }
+    const ownRounds = local.rounds.filter(
+      (round) => round.session_id === row.id
+    );
+    const ownEnds = local.ends.filter((end) =>
+      ownRounds.some((round) => round.id === end.round_id)
+    );
+    const ownArrows = local.arrows.filter((arrow) =>
+      ownEnds.some((end) => end.id === arrow.end_id)
+    );
+    const waiting =
+      isPending("sessions", row.id) ||
+      ownRounds.some((round) => isPending("rounds", round.id)) ||
+      ownEnds.some((end) => isPending("ends", end.id)) ||
+      ownArrows.some((arrow) => isPending("arrows", arrow.id));
+    if (waiting) {
+      continue;
+    }
+    sessions.add(row.id);
+    for (const round of ownRounds) {
+      rounds.add(round.id);
+    }
+    for (const end of ownEnds) {
+      ends.add(end.id);
+    }
+    arrows.push(...ownArrows.map((arrow) => arrow.id));
+  }
+  return {
+    arrows,
+    ends: [...ends],
+    rounds: [...rounds],
+    sessions: [...sessions],
+  };
+};
+
+/**
  * Merges the server's copy of the scorer's open sessions into the phone.
  * A row with a change still waiting to be sent keeps the phone's version;
  * every other row takes the server's, and rows the server no longer has
@@ -76,9 +129,13 @@ const flatten = (trees: readonly SessionTree[]) => {
 export const planPull = (
   trees: readonly SessionTree[],
   local: LocalSnapshot,
-  isPending: (table: SyncedTable, id: string) => boolean
+  isPending: (table: SyncedTable, id: string) => boolean,
+  /** Session ids the server still knows for this scorer, besides `trees`. */
+  alsoKnown: ReadonlySet<string> = new Set()
 ): PullChanges => {
   const server = flatten(trees);
+  const keepIds = new Set([...trees.map((tree) => tree.id), ...alsoKnown]);
+  const away = movedAway(local, keepIds, isPending);
 
   const changed = <TRow extends SyncedRow>(table: SyncedTable, rows: TRow[]) =>
     rows.filter(
@@ -117,31 +174,43 @@ export const planPull = (
   return {
     arrows: {
       put: changed("arrows", server.arrows),
-      remove: gone(
-        "arrows",
-        local.arrows,
-        (row) => endIds.has(row.end_id),
-        server.arrows
-      ),
+      remove: [
+        ...gone(
+          "arrows",
+          local.arrows,
+          (row) => endIds.has(row.end_id),
+          server.arrows
+        ),
+        ...away.arrows,
+      ],
     },
     ends: {
       put: changed("ends", server.ends),
-      remove: gone(
-        "ends",
-        local.ends,
-        (row) => roundIds.has(row.round_id),
-        server.ends
-      ),
+      remove: [
+        ...gone(
+          "ends",
+          local.ends,
+          (row) => roundIds.has(row.round_id),
+          server.ends
+        ),
+        ...away.ends,
+      ],
     },
     rounds: {
       put: changed("rounds", server.rounds),
-      remove: gone(
-        "rounds",
-        local.rounds,
-        (row) => sessionIds.has(row.session_id),
-        server.rounds
-      ),
+      remove: [
+        ...gone(
+          "rounds",
+          local.rounds,
+          (row) => sessionIds.has(row.session_id),
+          server.rounds
+        ),
+        ...away.rounds,
+      ],
     },
-    sessions: { put: changed("sessions", server.sessions), remove: [] },
+    sessions: {
+      put: changed("sessions", server.sessions),
+      remove: away.sessions,
+    },
   };
 };

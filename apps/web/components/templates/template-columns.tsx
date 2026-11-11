@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu";
+import Link from "next/link";
 
 import type { Lookups } from "@/components/athletes/use-athletes";
 import { createDataTableColumnHelper } from "@/components/data-table/data-table-features";
@@ -55,7 +56,14 @@ export const buildTemplateColumns = (
       sortFn: "text",
     }),
     column.accessor("title", {
-      cell: (cell) => <span className="font-medium">{cell.getValue()}</span>,
+      cell: ({ getValue, row }) => (
+        <Link
+          className="font-medium underline-offset-4 hover:underline"
+          href={`/schedule/${row.original.id}`}
+        >
+          {getValue()}
+        </Link>
+      ),
       header: "Title",
       sortFn: "text",
     }),

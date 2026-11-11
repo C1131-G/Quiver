@@ -16,7 +16,9 @@ export interface TargetImpact {
 }
 
 export interface StoredTargetImpact {
+  arrowNo: number;
   diameterMm: number | null | undefined;
+  endNo: number;
   id: string;
   layoutVersion: number | undefined;
   x: number;
@@ -42,17 +44,21 @@ export const canRenderImpactMark = (
   layoutVersion?: number | null
 ) => !isVerticalThreeSpot(faceName) || (layoutVersion ?? 1) >= 2;
 
+/** Height the controls under the target take, left out of its size. */
+export const DEFAULT_RESERVED_HEIGHT = 108;
+
 /** Fits the WA 40 cm vertical triple layout (22 cm centre spacing) or a face. */
 export const targetLayout = (
   containerWidth: number,
   containerHeight: number,
-  spotCount: number
+  spotCount: number,
+  reservedHeight = DEFAULT_RESERVED_HEIGHT
 ): TargetLayout => {
   const count = Math.max(1, Math.floor(spotCount));
   if (count === 1) {
     const spotSize = Math.max(
       0,
-      Math.floor(Math.min(containerWidth, containerHeight - 108))
+      Math.floor(Math.min(containerWidth, containerHeight - reservedHeight))
     );
     return {
       gap: 0,
@@ -65,7 +71,9 @@ export const targetLayout = (
   }
   const compositeWidth = Math.max(
     0,
-    Math.floor(Math.min(containerWidth, (containerHeight - 108) / 1.6))
+    Math.floor(
+      Math.min(containerWidth, (containerHeight - reservedHeight) / 1.6)
+    )
   );
   const scoringSpotDiameter = compositeWidth / 2;
   const centerSpacing = compositeWidth * (22 / 40);
@@ -88,6 +96,13 @@ export const pointInLayout = (x: number, y: number, layout: TargetLayout) => ({
   x: Math.max(0, Math.min(1, x / Math.max(1, layout.width))),
   y: Math.max(0, Math.min(1, y / Math.max(1, layout.height))),
 });
+
+/** An arrow's diameter on the drawing, in the same pixels as the face. */
+export const markerDiameterPx = (
+  diameterMm: number,
+  faceDiameterCm: number,
+  targetSize: number
+) => (diameterMm / Math.max(1, faceDiameterCm * 10)) * targetSize;
 
 /** The scoring rings a face shows, outermost first: 1…10 or 6…10. */
 export const ringsOf = (lowestScore: number) =>

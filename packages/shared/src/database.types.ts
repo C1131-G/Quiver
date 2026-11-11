@@ -779,6 +779,7 @@ export type Database = {
           started_at: string | null;
           status: Database["public"]["Enums"]["session_status"] | null;
           target_face_ids: number[] | null;
+          template_id: string | null;
           ten_plus_x_count: number | null;
           title: string | null;
           total_points: number | null;
@@ -818,9 +819,29 @@ export type Database = {
       };
     };
     Functions: {
+      admin_reset_session: {
+        Args: { p_reason: string; p_session_id: string };
+        Returns: undefined;
+      };
       admin_save_scores: {
         Args: { p_changes: Json; p_reason: string; p_session_id: string };
         Returns: undefined;
+      };
+      admin_set_session_scorer: {
+        Args: { p_scorer_id: string; p_session_id: string };
+        Returns: undefined;
+      };
+      admin_set_session_status: {
+        Args: {
+          p_reason: string;
+          p_session_id: string;
+          p_status: Database["public"]["Enums"]["session_status"];
+        };
+        Returns: undefined;
+      };
+      admin_trash_template_sessions: {
+        Args: { p_template_id: string };
+        Returns: number;
       };
       athlete_performance: {
         Args: {

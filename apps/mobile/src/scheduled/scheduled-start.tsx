@@ -11,7 +11,7 @@ import { CheckIcon, StyledSafeAreaView } from "@/components/styled";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
-import type { Athlete, Distance, SessionTemplate } from "@/db/rows";
+import type { Athlete, Distance, SessionTemplate, TargetFace } from "@/db/rows";
 import { useScorerDb } from "@/db/scorer-db-context";
 import { useRecycleMountId } from "@/lib/use-recycle-mount-id";
 import { cn } from "@/lib/utils";
@@ -22,11 +22,14 @@ import { sessionsFromTemplate, startedAthletes } from "./scheduled-sessions";
 
 const describeRound = (
   round: SessionTemplate["rounds"][number],
-  distances: readonly Distance[]
+  distances: readonly Distance[],
+  faces: readonly TargetFace[]
 ) => {
   const meters = distances.find((row) => row.id === round.distance_id)?.meters;
-  const distance = meters === undefined ? "own distance" : `${meters} m`;
-  return `${round.planned_ends} ends of ${round.arrows_per_end} · ${distance}`;
+  const face = faces.find((row) => row.id === round.target_face_id)?.name;
+  const distance =
+    meters === undefined ? "athlete's own distance" : `${meters} m`;
+  return `${distance} · ${face ?? "athlete's own target face"} · ${round.planned_ends} ends of ${round.arrows_per_end}`;
 };
 
 const AthleteRow = memo(
@@ -128,6 +131,10 @@ const StartForm = ({ template }: { template: SessionTemplate }) => {
   const { data: distances } = useLiveQuery({
     query: (query) => query.from({ distance: db.distances }),
     queryKey: ["lookups", "distances"],
+  });
+  const { data: faces } = useLiveQuery({
+    query: (query) => query.from({ face: db.targetFaces }),
+    queryKey: ["lookups", "target-faces"],
   });
 
   const planned = new Set(template.athlete_ids);
@@ -239,14 +246,15 @@ const StartForm = ({ template }: { template: SessionTemplate }) => {
                     Round {round.round_no}
                   </Text>
                   <Text className="flex-1" variant="small">
-                    {describeRound(round, distances)}
+                    {describeRound(round, distances, faces)}
                   </Text>
                 </View>
               ))}
             </View>
           </View>
           <Text variant="section">
-            Choose the athletes you are scoring. Each gets their own tab.
+            Choose the athletes you are scoring. The format is set by the admin.
+            Each athlete gets their own tab.
           </Text>
         </View>
       }

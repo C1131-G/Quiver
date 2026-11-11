@@ -73,14 +73,6 @@ const RootLayout = () => {
                     options={{ headerShown: true, title: "Performance" }}
                   />
                   <Stack.Screen
-                    name="new-session/index"
-                    options={{ headerShown: true, title: "Choose athlete" }}
-                  />
-                  <Stack.Screen
-                    name="new-session/[athleteId]/index"
-                    options={{ headerShown: true, title: "New session" }}
-                  />
-                  <Stack.Screen
                     name="scheduled/[templateId]/index"
                     options={{
                       headerShown: true,

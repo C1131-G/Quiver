@@ -26,6 +26,7 @@ import { StatGrid } from "@/components/stat-grid";
 import { CorrectionHistory } from "./correction-history";
 import { exportSession } from "./export-session";
 import { ScoreEditorPanel } from "./score-editor-panel";
+import { SessionAdminMenu } from "./session-admin-menu";
 import { scoreEnds } from "./session-score";
 import { RoundScorecard } from "./session-scorecard";
 import { SessionStatusBadge } from "./session-status-badge";
@@ -120,6 +121,14 @@ const SessionContent = ({
         action={
           <>
             <SessionStatusBadge status={session.status} />
+            <SessionAdminMenu
+              target={{
+                athleteName,
+                id: sessionId,
+                scorerId: session.scorer_id,
+                status: session.status,
+              }}
+            />
             <SessionTrashButton
               sessionId={sessionId}
               title={session.title || athleteName}

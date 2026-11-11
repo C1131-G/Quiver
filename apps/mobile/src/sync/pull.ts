@@ -72,7 +72,7 @@ const applyPull = async (
   });
   transaction.mutate(() => {
     // Children are removed first and added last, parents the other way.
-    for (const table of ["arrows", "ends", "rounds"] as const) {
+    for (const table of ["arrows", "ends", "rounds", "sessions"] as const) {
       if (changes[table].remove.length > 0) {
         db[table].delete(changes[table].remove);
       }
@@ -160,8 +160,10 @@ export const pullOpenSessions = async (
       ends: [...db.ends.values()],
       get: (table, id) => db[table].get(id),
       rounds: [...db.rounds.values()],
+      sessions: [...db.sessions.values()],
     },
-    isPending
+    isPending,
+    new Set(trashedSessions.map((marker) => marker.id))
   );
   await applyPull(db, changes, trashMarkers);
 };

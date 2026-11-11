@@ -115,3 +115,40 @@ test("takes a status set elsewhere", () => {
   const changes = planPull([submitted], local, nothingPending);
   expect(changes.sessions.put.map((row) => row.status)).toEqual(["completed"]);
 });
+
+test("drops a session an admin moved to another scorer", () => {
+  const local = snapshot({
+    arrows: [arrow("x1", "9")],
+    ends: [end],
+    rounds: [round],
+    sessions: [session],
+  });
+  const changes = planPull([], local, nothingPending);
+  expect(changes.sessions.remove).toEqual(["s1"]);
+  expect(changes.rounds.remove).toEqual(["r1"]);
+  expect(changes.ends.remove).toEqual(["e1"]);
+  expect(changes.arrows.remove).toEqual(["x1"]);
+});
+
+test("keeps a missing session that still has unsent scores", () => {
+  const local = snapshot({
+    arrows: [arrow("x1", "9")],
+    ends: [end],
+    rounds: [round],
+    sessions: [session],
+  });
+  const changes = planPull([], local, x1AndUnsent);
+  expect(changes.sessions.remove).toEqual([]);
+  expect(changes.arrows.remove).toEqual([]);
+});
+
+test("keeps a trashed session the server still knows", () => {
+  const local = snapshot({
+    arrows: [],
+    ends: [],
+    rounds: [],
+    sessions: [session],
+  });
+  const changes = planPull([], local, nothingPending, new Set(["s1"]));
+  expect(changes.sessions.remove).toEqual([]);
+});

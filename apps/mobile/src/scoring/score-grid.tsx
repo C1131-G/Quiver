@@ -4,7 +4,7 @@ import {
   useTable,
 } from "@tanstack/react-table";
 import type { EndRow } from "@workspace/shared/scorecard";
-import { ChevronRight } from "lucide-react-native";
+import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { withUniwind } from "uniwind";
@@ -13,10 +13,10 @@ import { Sheet } from "@/components/sheet";
 import { Text, TextClassContext } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 
-import { endWindow } from "./end-window";
 import { zoneOf } from "./zones";
 
 const ChevronIcon = withUniwind(ChevronRight);
+const ChevronBackIcon = withUniwind(ChevronLeft);
 
 const features = tableFeatures({});
 const helper = createColumnHelper<typeof features, EndRow>();
@@ -111,48 +111,6 @@ const columnsFor = (arrowsPerEnd: number) =>
     }),
   ]);
 
-/** One line standing in for ends not on screen; opens the full scorecard. */
-const HiddenEnds = ({
-  onPress,
-  rows,
-}: {
-  onPress: () => void;
-  rows: readonly EndRow[];
-}) => {
-  const [first] = rows;
-  const last = rows.at(-1);
-  if (!first || !last) {
-    return null;
-  }
-  const shotRows = rows.filter((row) => row.shot > 0);
-  let golds = 0;
-  for (const row of shotRows) {
-    golds += row.tenPlusXCount;
-  }
-  const range =
-    first.endNo === last.endNo
-      ? `End ${first.endNo}`
-      : `Ends ${first.endNo}–${last.endNo}`;
-  const summary =
-    shotRows.length === 0
-      ? "to shoot"
-      : `${shotRows.reduce((sum, row) => sum + row.endTotal, 0)} pts · ${golds}× 10+X`;
-  return (
-    <Pressable
-      aria-label={`${range}, ${summary}. Show all ends`}
-      className="border-border active:bg-muted flex-row items-center justify-between border-b px-2 py-2"
-      onPress={onPress}
-      role="button"
-    >
-      <Text variant="small">{range}</Text>
-      <View className="flex-row items-center gap-1">
-        <Text variant="muted">{summary}</Text>
-        <ChevronIcon colorClassName="accent-muted-foreground" size={16} />
-      </View>
-    </Pressable>
-  );
-};
-
 const useScoreTable = (arrowsPerEnd: number, rows: EndRow[]) => {
   const columns = useMemo(() => columnsFor(arrowsPerEnd), [arrowsPerEnd]);
   return useTable({ columns, data: rows, features });
@@ -216,29 +174,54 @@ const BodyRows = ({
     );
   });
 
+const StepButton = ({
+  disabled,
+  label,
+  onPress,
+  children,
+}: {
+  children: React.ReactNode;
+  disabled: boolean;
+  label: string;
+  onPress: () => void;
+}) => (
+  <Pressable
+    aria-label={label}
+    className={cn(
+      "border-border active:bg-muted h-11 w-11 items-center justify-center border",
+      disabled && "opacity-30"
+    )}
+    disabled={disabled}
+    onPress={onPress}
+    role="button"
+  >
+    {children}
+  </Pressable>
+);
+
 /**
- * The round's scorecard, windowed so it never scrolls: the ends around the
- * one being scored, with a summary line for the rest. Tapping an end points
- * the keypad at it; the summary opens every end in a sheet.
+ * One end at a time: the end being scored, with arrows to step to the end
+ * before or after and a link to every end in a sheet.
  */
 export const ScoreGrid = ({
   arrowsPerEnd,
   onSelectEnd,
   rows,
   targetEndNo,
-  windowSize,
 }: {
   arrowsPerEnd: number;
   onSelectEnd: (endNo: number) => void;
   rows: EndRow[];
   targetEndNo: number | null;
-  windowSize: number;
 }) => {
   const table = useScoreTable(arrowsPerEnd, rows);
   const [allOpen, setAllOpen] = useState(false);
-  const { end, start } = endWindow(rows, targetEndNo, windowSize);
   const allRows = table.getRowModel().rows;
-  const openAll = () => setAllOpen(true);
+  const foundIndex = rows.findIndex((row) => row.endNo === targetEndNo);
+  const index = foundIndex === -1 ? rows.length - 1 : foundIndex;
+  const previous = rows[index - 1];
+  const next = rows[index + 1];
+  const current = allRows[index];
 
   return (
     <View
@@ -246,18 +229,41 @@ export const ScoreGrid = ({
       className="border-foreground/10 bg-card border"
       role="table"
     >
+      <View className="border-border flex-row items-center justify-between gap-2 border-b p-1">
+        <StepButton
+          disabled={!previous}
+          label="Previous end"
+          onPress={() => previous && onSelectEnd(previous.endNo)}
+        >
+          <ChevronBackIcon colorClassName="accent-foreground" size={20} />
+        </StepButton>
+        <Pressable
+          aria-label="Show all ends"
+          className="min-h-11 flex-1 items-center justify-center"
+          onPress={() => setAllOpen(true)}
+          role="button"
+        >
+          <Text variant="large">
+            End {current?.original.endNo ?? 0} of {rows.length}
+          </Text>
+          <Text variant="muted">View all ends</Text>
+        </Pressable>
+        <StepButton
+          disabled={!next}
+          label="Next end"
+          onPress={() => next && onSelectEnd(next.endNo)}
+        >
+          <ChevronIcon colorClassName="accent-foreground" size={20} />
+        </StepButton>
+      </View>
       <HeaderRow table={table} />
-      {start > 0 ? (
-        <HiddenEnds onPress={openAll} rows={rows.slice(0, start)} />
-      ) : null}
-      <BodyRows
-        onSelectEnd={onSelectEnd}
-        rows={allRows.slice(start, end)}
-        table={table}
-        targetEndNo={targetEndNo}
-      />
-      {end < rows.length ? (
-        <HiddenEnds onPress={openAll} rows={rows.slice(end)} />
+      {current ? (
+        <BodyRows
+          onSelectEnd={onSelectEnd}
+          rows={[current]}
+          table={table}
+          targetEndNo={targetEndNo}
+        />
       ) : null}
       <Sheet onClose={() => setAllOpen(false)} open={allOpen} title="All ends">
         <ScrollView

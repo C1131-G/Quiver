@@ -35,7 +35,7 @@ export const distributionFor = (
 
 export const marksForCard = (card: RoundCard): StoredTargetImpact[] => {
   const marks: StoredTargetImpact[] = [];
-  for (const { arrows } of card.ends.values()) {
+  for (const [endNo, { arrows }] of card.ends) {
     for (const arrow of arrows) {
       if (
         arrow.target_x === null ||
@@ -47,7 +47,9 @@ export const marksForCard = (card: RoundCard): StoredTargetImpact[] => {
         continue;
       }
       marks.push({
+        arrowNo: arrow.arrow_no,
         diameterMm: arrow.arrow_diameter_mm,
+        endNo,
         id: arrow.id,
         layoutVersion: arrow.target_layout_version,
         x: arrow.target_x,
@@ -57,9 +59,6 @@ export const marksForCard = (card: RoundCard): StoredTargetImpact[] => {
   }
   return marks;
 };
-
-const MIN_ENDS_SHOWN = 2;
-const MAX_ENDS_SHOWN = 3;
 
 /** The end the keypad writes to: the one chosen, else the next with room. */
 export const targetEndOf = (card: RoundCard, chosenEndNo: number | null) =>
@@ -84,16 +83,6 @@ export const editableEndOf = (card: RoundCard, chosenEndNo: number | null) => {
     }
   }
   return lastShotEnd;
-};
-
-/** How many scorecard ends fit above the keypad on this phone. */
-export const endsThatFit = (
-  screenHeight: number,
-  { athleteTabs, roundTabs }: { athleteTabs: boolean; roundTabs: boolean }
-) => {
-  let ends = screenHeight < 700 ? 2 : MAX_ENDS_SHOWN;
-  ends -= Number(athleteTabs) + Number(roundTabs);
-  return Math.min(MAX_ENDS_SHOWN, Math.max(ends, MIN_ENDS_SHOWN));
 };
 
 /** What the scorer is asked for next, or why nothing can be scored. */

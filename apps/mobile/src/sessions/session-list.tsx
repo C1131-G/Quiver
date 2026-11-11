@@ -12,7 +12,7 @@ import { toast } from "sonner-native";
 import { authAtom, signOut } from "@/auth/auth-store";
 import { EmptyState } from "@/components/empty-state";
 import { ListRow } from "@/components/list-row";
-import { PlusIcon, StyledSafeAreaView } from "@/components/styled";
+import { StyledSafeAreaView } from "@/components/styled";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
@@ -236,21 +236,13 @@ export const SessionList = () => {
         recycleItems
         ListEmptyComponent={
           <EmptyState>
-            No sessions yet. Start one to score an athlete.
+            No sessions yet. Start one from the scheduled list above.
           </EmptyState>
         }
         ListHeaderComponent={
           <View className="gap-4 pb-2">
             <Header />
             <SyncStatusLine />
-            <Button
-              className="h-12"
-              onPress={() => router.push("/new-session")}
-              size="lg"
-            >
-              <PlusIcon colorClassName="accent-primary-foreground" size={18} />
-              <Text>New session</Text>
-            </Button>
             <Button
               className="h-11 self-start"
               onPress={() => router.push("./analytics")}

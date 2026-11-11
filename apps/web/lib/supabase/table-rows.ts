@@ -130,6 +130,7 @@ export const sessionSummarySchema = z.object({
   started_at: isoDateTimeSchema.nullable(),
   status: sessionStatusSchema.nullable(),
   target_face_ids: z.array(z.number().int()).nullable(),
+  template_id: z.uuid().nullable(),
   ten_plus_x_count: z.number().int().nullable(),
   title: z.string().nullable(),
   total_points: z.number().int().nullable(),

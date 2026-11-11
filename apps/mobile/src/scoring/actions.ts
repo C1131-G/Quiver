@@ -173,6 +173,29 @@ export const scoreArrow = async (
 };
 
 /** Removes the arrow shot last in the end, whatever its score. */
+/** Moves an arrow already on the target: a new value and spot, sent like any score. */
+export const moveArrow = async (
+  db: ScorerDb,
+  arrowId: string,
+  value: string,
+  impact: TargetImpact
+) => {
+  if (!db.arrows.has(arrowId)) {
+    return false;
+  }
+  await writeLocally(db, () => {
+    db.arrows.update(arrowId, (draft) => {
+      draft.arrow_diameter_mm = impact.diameterMm;
+      draft.target_layout_version = 2;
+      draft.target_x = impact.x;
+      draft.target_y = impact.y;
+      draft.updated_at = new Date().toISOString();
+      draft.value = value;
+    });
+  });
+  return true;
+};
+
 export const deleteLastArrow = async (db: ScorerDb, ref: EndRef) => {
   const last = lastShot(readEnd(db, ref).arrows);
   if (!last) {
