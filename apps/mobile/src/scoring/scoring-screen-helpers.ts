@@ -117,3 +117,22 @@ export const currentRoundIndex = (cards: RoundCard[]) => {
   const open = cards.findIndex((card) => card.nextEndNo !== null);
   return open === -1 ? Math.max(cards.length - 1, 0) : open;
 };
+
+/** The ends the entry area points at, and how many arrows the target end holds. */
+export const endsFor = (
+  card: RoundCard | undefined,
+  chosenEndNo: number | null
+) => {
+  if (!card) {
+    return { editableEndNo: null, targetEndNo: null, targetShot: 0 };
+  }
+  const targetEndNo = targetEndOf(card, chosenEndNo);
+  return {
+    editableEndNo: editableEndOf(card, chosenEndNo),
+    targetEndNo,
+    targetShot:
+      targetEndNo === null
+        ? 0
+        : (card.ends.get(targetEndNo)?.arrows.length ?? 0),
+  };
+};

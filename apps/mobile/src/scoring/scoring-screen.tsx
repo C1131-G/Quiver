@@ -1,30 +1,44 @@
 import { Stack } from "expo-router";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
-import { ScoreDistribution } from "@/analytics/score-distribution";
 import { StyledSafeAreaView } from "@/components/styled";
 import { Text } from "@/components/ui/text";
 import { useScorerDb } from "@/db/scorer-db-context";
 import { SyncIssueNotice, SyncStatusLine } from "@/sync/sync-status";
 import { usePendingSync } from "@/sync/use-sync-status";
 
-import { SessionMenuButton } from "./close-session-buttons";
+import { DistributionPanel } from "./distribution-panel";
 import { EntryArea } from "./entry-area";
-import { EntryModeToggle } from "./entry-mode-toggle";
+import { PromptRow } from "./prompt-row";
 import { ScorecardSummary } from "./scorecard-summary";
 import {
   currentRoundIndex,
+  endsFor,
   distributionFor,
-  editableEndOf,
   marksForCard,
   promptFor,
-  targetEndOf,
 } from "./scoring-screen-helpers";
 import type { SessionTab } from "./session-tabs";
 import { SessionTabs } from "./session-tabs";
 import { arrowProgress, useScorecard } from "./use-scorecard";
 import { useScoringScreenActions } from "./use-scoring-screen-actions";
+
+const NoRounds = ({
+  athleteTabs,
+  title,
+}: {
+  athleteTabs: React.ReactNode;
+  title: string;
+}) => (
+  <StyledSafeAreaView className="bg-background flex-1">
+    <Stack.Screen options={{ title }} />
+    {athleteTabs}
+    <View className="p-6">
+      <Text variant="muted">This session has no rounds.</Text>
+    </View>
+  </StyledSafeAreaView>
+);
 
 export const ScoringScreen = ({
   onDiscarded,
@@ -50,12 +64,7 @@ export const ScoringScreen = ({
   const card = cards[roundIndex];
   const distribution = distributionFor(cards);
   const title = session?.athleteName ?? "Scoring";
-  const targetEndNo = card ? targetEndOf(card, chosenEndNo) : null;
-  const editableEndNo = card ? editableEndOf(card, chosenEndNo) : null;
-  const targetShot =
-    card && targetEndNo !== null
-      ? (card.ends.get(targetEndNo)?.arrows.length ?? 0)
-      : 0;
+  const { editableEndNo, targetEndNo, targetShot } = endsFor(card, chosenEndNo);
   const actions = useScoringScreenActions({
     card,
     db,
@@ -74,15 +83,7 @@ export const ScoringScreen = ({
     ) : null;
 
   if (!card) {
-    return (
-      <StyledSafeAreaView className="bg-background flex-1">
-        <Stack.Screen options={{ title }} />
-        {athleteTabs}
-        <View className="p-6">
-          <Text variant="muted">This session has no rounds.</Text>
-        </View>
-      </StyledSafeAreaView>
-    );
+    return <NoRounds athleteTabs={athleteTabs} title={title} />;
   }
 
   const targetFull = targetShot >= card.round.arrows_per_end;
@@ -138,38 +139,18 @@ export const ScoringScreen = ({
           roundIndex={roundIndex}
           targetEndNo={targetEndNo}
         />
-        <View className="min-h-9 flex-row items-center justify-between gap-2">
-          <Text
-            aria-live="polite"
-            className="flex-1"
-            numberOfLines={2}
-            variant="small"
-          >
-            {prompt}
-          </Text>
-          {canScore ? <EntryModeToggle /> : null}
-          {readOnly ? null : <SessionMenuButton {...closeProps} />}
-        </View>
+        <PromptRow
+          canScore={canScore}
+          close={closeProps}
+          prompt={prompt}
+          readOnly={readOnly}
+        />
         {canShowDistribution ? (
-          <View className="border-border gap-2 border p-2">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: showDistribution }}
-              className="min-h-11 justify-center"
-              onPress={() => setDistributionOpen((open) => !open)}
-            >
-              <Text variant="small">
-                {showDistribution ? "Hide" : "View"} score distribution
-              </Text>
-            </Pressable>
-            {showDistribution ? (
-              <ScoreDistribution
-                scoredRounds={distribution.scoredRounds}
-                shot={distribution.shot}
-                values={distribution.values}
-              />
-            ) : null}
-          </View>
+          <DistributionPanel
+            distribution={distribution}
+            onToggle={() => setDistributionOpen((open) => !open)}
+            open={showDistribution}
+          />
         ) : null}
         <SyncStatusLine />
         {readOnly ? null : (
