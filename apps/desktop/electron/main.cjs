@@ -11,6 +11,7 @@ if (process.env.QUIVER_USER_DATA) {
 }
 
 const { bootMark } = require("./boot-trace.cjs");
+const { registerScoreboardHandlers } = require("./ipc/scoreboard.cjs");
 const { registerUpdateHandlers } = require("./ipc/updates.cjs");
 const {
   ensureServer,
@@ -50,6 +51,13 @@ const assertTrustedSender = (event) => {
 };
 
 const registerIpcHandlers = () => {
+  registerScoreboardHandlers({
+    assertTrustedSender,
+    attachNavigationPolicy,
+    ensureServer,
+    ipcMain,
+    productName: PRODUCT_NAME,
+  });
   registerUpdateHandlers({
     assertTrustedSender,
     getWindows: () => BrowserWindow.getAllWindows(),

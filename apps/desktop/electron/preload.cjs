@@ -21,4 +21,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
     },
   },
   platform: process.platform,
+  scoreboard: {
+    open: (templateId) => ipcRenderer.invoke("scoreboard.open", templateId),
+  },
 });

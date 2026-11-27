@@ -8,23 +8,28 @@ import { useEffect, useState } from "react";
 import { compareKeys } from "@/components/compare/use-compare";
 import { performanceKeys } from "@/components/performance/use-performance";
 import { sessionKeys } from "@/components/sessions/use-sessions";
+import { templateKeys } from "@/components/templates/use-templates";
 import { STALE_TIME_MS } from "@/lib/query-defaults";
-import { createClient } from "@/lib/supabase/client";
 import { supabaseEnv } from "@/lib/supabase/env";
-
-type LiveStatus = "connecting" | "live" | "paused";
+import { subscribeToChanges } from "@/lib/supabase/subscribe-to-changes";
+import type { LiveStatus } from "@/lib/supabase/subscribe-to-changes";
 
 /** Queries built from scores; lookups, athletes and accounts are not. */
 const SCORE_QUERY_ROOTS = [
   compareKeys.all,
   performanceKeys.all,
   sessionKeys.all,
+  templateKeys.all,
 ] as const;
 
 // A scorer enters a whole end in a burst; refresh once per burst.
 const REFRESH_DELAY_MS = 1500;
 
-const SCORE_TABLES = ["sessions", "ends", "arrows"] as const;
+const SCORE_SOURCES = [
+  { table: "sessions" },
+  { table: "ends" },
+  { table: "arrows" },
+] as const;
 
 const STATUS_LABELS: Record<LiveStatus, string> = {
   connecting: "Connecting to live scores",
@@ -53,58 +58,27 @@ const setScoreFreshness = (queryClient: QueryClient, live: boolean) => {
   }
 };
 
-/**
- * Subscribes to score changes and refreshes score queries once per burst.
- * Returns the cleanup that removes the channel and any pending refresh.
- */
+/** Refreshes score queries once per burst of changes. Returns the cleanup. */
 const subscribeToScores = (
   queryClient: QueryClient,
   onStatus: (status: LiveStatus) => void
 ) => {
-  const supabase = createClient();
-  let pending: ReturnType<typeof setTimeout> | undefined;
-  const scheduleRefresh = () => {
-    if (pending) {
-      return;
-    }
-    pending = setTimeout(() => {
-      pending = undefined;
+  const unsubscribe = subscribeToChanges({
+    channelName: "score-changes",
+    delayMs: REFRESH_DELAY_MS,
+    onStatus: (status) => {
+      setScoreFreshness(queryClient, status === "live");
+      onStatus(status);
+    },
+    refresh: () => {
       refreshScores(queryClient);
-    }, REFRESH_DELAY_MS);
-  };
-
-  const channel = supabase.channel("score-changes");
-  for (const table of SCORE_TABLES) {
-    channel.on(
-      "postgres_changes",
-      { event: "*", schema: "public", table },
-      scheduleRefresh
-    );
-  }
-  let wasLive = false;
-  channel.subscribe((state) => {
-    if (state === "SUBSCRIBED") {
-      setScoreFreshness(queryClient, true);
-      // Anything that changed while disconnected was never pushed.
-      if (wasLive) {
-        refreshScores(queryClient);
-      }
-      wasLive = true;
-      onStatus("live");
-    } else if (
-      state === "CHANNEL_ERROR" ||
-      state === "TIMED_OUT" ||
-      state === "CLOSED"
-    ) {
-      setScoreFreshness(queryClient, false);
-      onStatus("paused");
-    }
+    },
+    sources: SCORE_SOURCES,
   });
 
   return function unsubscribeFromScores() {
-    clearTimeout(pending);
     setScoreFreshness(queryClient, false);
-    supabase.removeChannel(channel);
+    unsubscribe();
   };
 };
 

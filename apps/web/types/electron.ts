@@ -36,6 +36,7 @@ declare global {
       backend: {
         update: ElectronUpdateApi;
       };
+      scoreboard: { open: (templateId: string) => Promise<void> };
       platform: string;
     };
   }

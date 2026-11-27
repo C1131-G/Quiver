@@ -3,6 +3,7 @@
 import {
   ArrowCounterClockwiseIcon,
   ArrowLeftIcon,
+  ProjectorScreenIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
 import {
@@ -31,6 +32,7 @@ import { Textarea } from "@workspace/ui/components/textarea";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import { useAthletes } from "@/components/athletes/use-athletes";
 import { DataTable } from "@/components/data-table/data-table";
@@ -48,6 +50,7 @@ import {
   useTrashTemplateSessions,
 } from "@/components/sessions/use-session-admin";
 import { formatDate } from "@/lib/format";
+import { openScoreboard } from "@/lib/open-scoreboard";
 import type { SessionSummary } from "@/lib/supabase/table-rows";
 
 import { useTemplateResults } from "./use-template-results";
@@ -306,6 +309,14 @@ const DeleteAllDialog = ({
   );
 };
 
+const showScoreboard = async (templateId: string) => {
+  try {
+    await openScoreboard(templateId);
+  } catch {
+    toast.error("Could not open the scoreboard. Try again.");
+  }
+};
+
 export const TemplateResultsSkeleton = () => (
   <div aria-busy="true" className="flex flex-col gap-2">
     <Skeleton className="mb-4 h-10 w-64" />
@@ -385,6 +396,16 @@ export const TemplateResults = ({ templateId }: { templateId: string }) => {
       <PageHeader
         action={
           <>
+            <Button
+              onClick={() => showScoreboard(template.id)}
+              variant="outline"
+            >
+              <ProjectorScreenIcon
+                aria-hidden="true"
+                data-icon="inline-start"
+              />
+              Open scoreboard
+            </Button>
             <Button
               disabled={started.length === 0}
               onClick={() => setDialog("reset")}

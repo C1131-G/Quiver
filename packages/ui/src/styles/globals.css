@@ -7,6 +7,11 @@
 @source "../../../components/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
+/* static: read through var() by the scoreboard's row flash */
+@theme static {
+  --color-scoreboard-flash: #064e3b;
+}
+
 @theme inline {
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
