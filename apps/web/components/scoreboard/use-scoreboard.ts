@@ -26,6 +26,7 @@ const LOAD_MESSAGE = "Could not load the scoreboard.";
 const liveSessionSchema = z.object({
   athlete_id: z.uuid(),
   category: z.object({ name: z.string() }).nullable(),
+  entry_mode: z.string().nullable(),
   id: z.uuid(),
   rounds: z.array(
     z.object({
@@ -36,19 +37,21 @@ const liveSessionSchema = z.object({
             z.object({ arrow_no: z.number().int(), value: z.string() })
           ),
           end_no: z.number().int(),
+          submitted_at: z.string().nullable(),
         })
       ),
       round_no: z.number().int(),
     })
   ),
   started_at: z.iso.datetime({ offset: true }),
+  status: z.string(),
 });
 
 const fetchLiveSessions = async (templateId: string) => {
   const { data, error } = await createClient()
     .from("sessions")
     .select(
-      "id, athlete_id, started_at, category:categories(name), rounds(round_no, distance:distances(meters), ends(end_no, arrows(arrow_no, value)))"
+      "id, athlete_id, started_at, status, entry_mode, category:categories(name), rounds(round_no, distance:distances(meters), ends(end_no, submitted_at, arrows(arrow_no, value)))"
     )
     .eq("template_id", templateId)
     .not("status", "in", "(cancelled,withdrawn)")

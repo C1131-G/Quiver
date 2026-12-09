@@ -1,4 +1,5 @@
-import { rankAthletes } from "@workspace/shared/ranking";
+import { pointsOf } from "@workspace/shared/arrows";
+import { countsInRanking, rankAthletes } from "@workspace/shared/ranking";
 
 import type { AthleteRow, SessionSummary } from "@/lib/supabase/table-rows";
 
@@ -14,16 +15,22 @@ export interface PlannedRound {
 
 export interface LiveRound {
   distance: { meters: number } | null;
-  ends: { arrows: { arrow_no: number; value: string }[]; end_no: number }[];
+  ends: {
+    arrows: { arrow_no: number; value: string }[];
+    end_no: number;
+    submitted_at?: string | null;
+  }[];
   round_no: number;
 }
 
 export interface LiveSession {
   athlete_id: string;
   category: { name: string } | null;
+  entry_mode?: string | null;
   id: string;
   rounds: LiveRound[];
   started_at: string;
+  status?: string;
 }
 
 export interface BoardRow {
@@ -107,12 +114,42 @@ const plannedDistance = (
   return usesOwnDistance ? athlete?.distance?.meters : undefined;
 };
 
-const scoresOf = (summary: SessionSummary | undefined) => ({
-  arrows: summary?.arrows ?? 0,
-  tens: summary?.ten_plus_x_count ?? 0,
-  total: summary?.total_points ?? 0,
-  xs: summary?.x_count ?? 0,
-});
+/**
+ * What counts in the live ranking (coach spec §7.3): a round-wise session's
+ * submitted rounds, a session-wise session once completed. A session with no
+ * entry mode keeps the server's totals.
+ */
+const scoresOf = (
+  summary: SessionSummary | undefined,
+  session: LiveSession | undefined
+) => {
+  if (!session?.entry_mode) {
+    return {
+      arrows: summary?.arrows ?? 0,
+      tens: summary?.ten_plus_x_count ?? 0,
+      total: summary?.total_points ?? 0,
+      xs: summary?.x_count ?? 0,
+    };
+  }
+  const counted = session.rounds.flatMap((round) =>
+    round.ends.flatMap((end) =>
+      countsInRanking({
+        endSubmitted: Boolean(end.submitted_at),
+        entryMode: session.entry_mode,
+        status: session.status ?? "in_progress",
+      })
+        ? end.arrows
+        : []
+    )
+  );
+  return {
+    arrows: counted.length,
+    tens: counted.filter((arrow) => arrow.value === "X" || arrow.value === "10")
+      .length,
+    total: counted.reduce((sum, arrow) => sum + pointsOf(arrow.value), 0),
+    xs: counted.filter((arrow) => arrow.value === "X").length,
+  };
+};
 
 const buildRow = ({
   athlete,
@@ -135,7 +172,7 @@ const buildRow = ({
     : plannedDistance(rounds, athlete);
   const plannedArrows = countPlannedArrows(rounds, sessionCount);
   return {
-    ...scoresOf(summary),
+    ...scoresOf(summary, session),
     athleteId,
     distance: meters ? `${meters} m` : "—",
     latestEnd: latest.values,

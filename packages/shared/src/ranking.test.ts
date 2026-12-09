@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
-import { average, maxPossible, rankAthletes, roundAverage } from "./ranking";
+import {
+  average,
+  countsInRanking,
+  maxPossible,
+  rankAthletes,
+  roundAverage,
+} from "./ranking";
 
 const entry = (
   name: string,
@@ -82,4 +88,48 @@ describe("round average", () => {
   test("is zero before any round is complete", () => {
     expect(roundAverage(19, 0)).toBe(0);
   });
+});
+
+test("a round-wise end ranks only once submitted (§7.3)", () => {
+  expect(
+    countsInRanking({
+      endSubmitted: false,
+      entryMode: "round_wise",
+      status: "in_progress",
+    })
+  ).toBe(false);
+  expect(
+    countsInRanking({
+      endSubmitted: true,
+      entryMode: "round_wise",
+      status: "in_progress",
+    })
+  ).toBe(true);
+});
+
+test("a session-wise session ranks only once completed", () => {
+  expect(
+    countsInRanking({
+      endSubmitted: false,
+      entryMode: "session_wise",
+      status: "in_progress",
+    })
+  ).toBe(false);
+  expect(
+    countsInRanking({
+      endSubmitted: false,
+      entryMode: "session_wise",
+      status: "completed",
+    })
+  ).toBe(true);
+});
+
+test("a session with no entry mode counts everything shot", () => {
+  expect(
+    countsInRanking({
+      endSubmitted: false,
+      entryMode: null,
+      status: "in_progress",
+    })
+  ).toBe(true);
 });
