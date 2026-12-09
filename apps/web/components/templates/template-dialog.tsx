@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@workspace/ui/components/button";
+import { Checkbox } from "@workspace/ui/components/checkbox";
 import {
   Dialog,
   DialogClose,
@@ -32,6 +33,11 @@ import { TemplateAthletesField } from "./template-athletes-field";
 import type { TemplateDraft } from "./template-form";
 import { draftOf, readTemplateDraft } from "./template-form";
 import { TemplateRoundsField } from "./template-rounds-field";
+import {
+  TemplateCoachesField,
+  TemplatePositionsField,
+  TemplateSetupField,
+} from "./template-setup-field";
 import type { TemplateRow } from "./use-templates";
 import { useSaveTemplate } from "./use-templates";
 
@@ -92,8 +98,8 @@ const TemplateForm = ({
           {template ? "Edit scheduled session" : "Schedule a session"}
         </DialogTitle>
         <DialogDescription>
-          Scorers see it in SSAIT_Scorekeeper and start one session per athlete,
-          with these rounds filled in.
+          Assigned coaches see it in SSAIT_Scorekeeper once it is published, and
+          start one session per athlete with these rounds filled in.
         </DialogDescription>
       </DialogHeader>
       <FieldGroup>
@@ -151,6 +157,7 @@ const TemplateForm = ({
             </Field>
           </div>
         </div>
+        <TemplateSetupField draft={draft} lookups={lookups} onChange={set} />
         <TemplateRoundsField
           lookups={lookups}
           onChange={(rounds) => set("rounds", rounds)}
@@ -161,6 +168,26 @@ const TemplateForm = ({
           onChange={(athleteIds) => set("athleteIds", athleteIds)}
           selected={draft.athleteIds}
         />
+        <TemplatePositionsField
+          athletes={athletes}
+          onChange={(positions) => set("positions", positions)}
+          positions={draft.positions}
+          selected={draft.athleteIds}
+        />
+        <TemplateCoachesField
+          onChange={(coachIds) => set("coachIds", coachIds)}
+          selected={draft.coachIds}
+        />
+        <Field orientation="horizontal">
+          <Checkbox
+            checked={draft.publish}
+            id="template-publish"
+            onCheckedChange={(checked) => set("publish", checked)}
+          />
+          <FieldLabel htmlFor="template-publish">
+            Published: assigned coaches can see and start it
+          </FieldLabel>
+        </Field>
         {error ? <FieldError>{error}</FieldError> : null}
       </FieldGroup>
       <DialogFooter>

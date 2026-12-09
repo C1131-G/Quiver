@@ -16,16 +16,19 @@ insert into public.categories (name, sort_order) values
   ('Sub Junior (U17)', 3),
   ('Junior (U19)', 4),
   ('Senior (19+)', 5),
-  ('Master (45+)', 6);
+  ('Master (45+)', 6)
+  on conflict do nothing;
 
 insert into public.events (name, sort_order) values
   ('Recurve', 1),
   ('Compound', 2),
   ('Indian Round', 3),
-  ('Barebow', 4);
+  ('Barebow', 4)
+  on conflict do nothing;
 
 insert into public.distances (meters) values
-  (18), (20), (25), (30), (40), (50), (60), (70), (90);
+  (18), (20), (25), (30), (40), (50), (60), (70), (90)
+  on conflict do nothing;
 
 insert into public.target_faces (name, diameter_cm, lowest_score, sort_order) values
   ('WA Full (122 cm)', 122, 1, 1),
@@ -33,7 +36,8 @@ insert into public.target_faces (name, diameter_cm, lowest_score, sort_order) va
   ('WA 6 ring (80 cm)', 80, 5, 3),
   ('60 cm', 60, 1, 4),
   ('40 cm', 40, 1, 5),
-  ('40 cm triple spot', 40, 6, 6);
+  ('40 cm triple spot', 40, 6, 6)
+  on conflict do nothing;
 
 -- ---------------------------------------------------------------------------
 -- Accounts (login ID → <id>@quiver.local, matching the app's mapping)

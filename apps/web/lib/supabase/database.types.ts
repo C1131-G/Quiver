@@ -7,11 +7,6 @@ export type Json =
   | Json[];
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.17";
-  };
   public: {
     Tables: {
       arrow_corrections: {
@@ -121,9 +116,9 @@ export type Database = {
           created_at?: string;
           end_id: string;
           id?: string;
-          is_ten_plus_x?: boolean | null;
-          is_x?: boolean | null;
-          points?: number | null;
+          is_ten_plus_x?: never;
+          is_x?: never;
+          points?: never;
           target_layout_version?: number;
           target_x?: number | null;
           target_y?: number | null;
@@ -136,9 +131,9 @@ export type Database = {
           created_at?: string;
           end_id?: string;
           id?: string;
-          is_ten_plus_x?: boolean | null;
-          is_x?: boolean | null;
-          points?: number | null;
+          is_ten_plus_x?: never;
+          is_x?: never;
+          points?: never;
           target_layout_version?: number;
           target_x?: number | null;
           target_y?: number | null;
@@ -430,17 +425,79 @@ export type Database = {
           },
         ];
       };
+      session_status_changes: {
+        Row: {
+          changed_at: string;
+          changed_by: string | null;
+          id: string;
+          new_status: Database["public"]["Enums"]["session_status"];
+          old_status: Database["public"]["Enums"]["session_status"];
+          reason: string;
+          session_id: string;
+        };
+        Insert: {
+          changed_at?: string;
+          changed_by?: string | null;
+          id?: string;
+          new_status: Database["public"]["Enums"]["session_status"];
+          old_status: Database["public"]["Enums"]["session_status"];
+          reason: string;
+          session_id: string;
+        };
+        Update: {
+          changed_at?: string;
+          changed_by?: string | null;
+          id?: string;
+          new_status?: Database["public"]["Enums"]["session_status"];
+          old_status?: Database["public"]["Enums"]["session_status"];
+          reason?: string;
+          session_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "session_status_changes_changed_by_fkey";
+            columns: ["changed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "session_status_changes_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "arrow_details";
+            referencedColumns: ["session_id"];
+          },
+          {
+            foreignKeyName: "session_status_changes_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "session_summaries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "session_status_changes_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       session_template_athletes: {
         Row: {
           athlete_id: string;
+          target_position: string | null;
           template_id: string;
         };
         Insert: {
           athlete_id: string;
+          target_position?: string | null;
           template_id: string;
         };
         Update: {
           athlete_id?: string;
+          target_position?: string | null;
           template_id?: string;
         };
         Relationships: [
@@ -453,6 +510,36 @@ export type Database = {
           },
           {
             foreignKeyName: "session_template_athletes_template_id_fkey";
+            columns: ["template_id"];
+            isOneToOne: false;
+            referencedRelation: "session_templates";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      session_template_coaches: {
+        Row: {
+          coach_id: string;
+          template_id: string;
+        };
+        Insert: {
+          coach_id: string;
+          template_id: string;
+        };
+        Update: {
+          coach_id?: string;
+          template_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "session_template_coaches_coach_id_fkey";
+            columns: ["coach_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "session_template_coaches_template_id_fkey";
             columns: ["template_id"];
             isOneToOne: false;
             referencedRelation: "session_templates";
@@ -511,31 +598,52 @@ export type Database = {
       };
       session_templates: {
         Row: {
+          arrow_order: Database["public"]["Enums"]["arrow_order"];
           created_at: string;
           created_by: string | null;
+          event_id: number | null;
           id: string;
+          published_at: string | null;
+          session_count: number;
           session_date: string;
           session_type: Database["public"]["Enums"]["session_type"];
+          start_time: string | null;
+          submission_mode: Database["public"]["Enums"]["submission_mode"];
+          time_of_day: string | null;
           title: string;
           updated_at: string;
           venue: Database["public"]["Enums"]["venue"];
         };
         Insert: {
+          arrow_order?: Database["public"]["Enums"]["arrow_order"];
           created_at?: string;
           created_by?: string | null;
+          event_id?: number | null;
           id?: string;
+          published_at?: string | null;
+          session_count?: number;
           session_date: string;
           session_type: Database["public"]["Enums"]["session_type"];
+          start_time?: string | null;
+          submission_mode?: Database["public"]["Enums"]["submission_mode"];
+          time_of_day?: never;
           title: string;
           updated_at?: string;
           venue: Database["public"]["Enums"]["venue"];
         };
         Update: {
+          arrow_order?: Database["public"]["Enums"]["arrow_order"];
           created_at?: string;
           created_by?: string | null;
+          event_id?: number | null;
           id?: string;
+          published_at?: string | null;
+          session_count?: number;
           session_date?: string;
           session_type?: Database["public"]["Enums"]["session_type"];
+          start_time?: string | null;
+          submission_mode?: Database["public"]["Enums"]["submission_mode"];
+          time_of_day?: never;
           title?: string;
           updated_at?: string;
           venue?: Database["public"]["Enums"]["venue"];
@@ -546,6 +654,13 @@ export type Database = {
             columns: ["created_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "session_templates_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: false;
+            referencedRelation: "events";
             referencedColumns: ["id"];
           },
         ];
@@ -815,6 +930,13 @@ export type Database = {
             referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "sessions_template_id_fkey";
+            columns: ["template_id"];
+            isOneToOne: false;
+            referencedRelation: "session_templates";
+            referencedColumns: ["id"];
+          },
         ];
       };
     };
@@ -883,10 +1005,13 @@ export type Database = {
       save_session_template: {
         Args: {
           p_athlete_ids: string[];
+          p_coach_ids?: string[];
           p_id: string;
+          p_positions?: Json;
           p_rounds: Json;
           p_session_date: string;
           p_session_type: Database["public"]["Enums"]["session_type"];
+          p_setup?: Json;
           p_title: string;
           p_venue: Database["public"]["Enums"]["venue"];
         };
@@ -914,7 +1039,7 @@ export type Database = {
         }[];
       };
       scorer_trashed_sessions: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           id: string;
           trashed_at: string;
@@ -923,9 +1048,11 @@ export type Database = {
     };
     Enums: {
       app_role: "admin" | "scorer";
+      arrow_order: "sorted" | "as_entered";
       gender: "male" | "female";
       session_status: "in_progress" | "completed" | "cancelled";
       session_type: "training" | "competition";
+      submission_mode: "round_wise" | "session_wise" | "coach_chooses";
       venue: "indoor" | "outdoor";
     };
     CompositeTypes: {
@@ -1058,9 +1185,11 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "scorer"],
+      arrow_order: ["sorted", "as_entered"],
       gender: ["male", "female"],
       session_status: ["in_progress", "completed", "cancelled"],
       session_type: ["training", "competition"],
+      submission_mode: ["round_wise", "session_wise", "coach_chooses"],
       venue: ["indoor", "outdoor"],
     },
   },

@@ -90,7 +90,8 @@ select is(
       and privilege_type = 'DELETE'
       and table_name not in (
         'sessions', 'rounds', 'ends', 'arrows', 'session_templates',
-        'session_template_rounds', 'session_template_athletes'
+        'session_template_rounds', 'session_template_athletes',
+        'session_template_coaches'
       )
   ),
   0,
@@ -106,7 +107,8 @@ select is(
       and table_name not in (
         'categories', 'events', 'distances', 'target_faces', 'athletes',
         'sessions', 'rounds', 'ends', 'arrows', 'session_templates',
-        'session_template_rounds', 'session_template_athletes'
+        'session_template_rounds', 'session_template_athletes',
+        'session_template_coaches'
       )
   ),
   0,
