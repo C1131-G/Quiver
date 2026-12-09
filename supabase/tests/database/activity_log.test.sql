@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(17);
 
 \set admin_id '00000000-0000-4000-8000-000000000001'
 \set coach_a '00000000-0000-4000-8000-000000000002'
@@ -84,6 +84,28 @@ select is(
   (select count(*)::int from public.activity_log
    where user_id = :'coach_a' and event in ('login', 'logout') and device_id = 'phone-1'),
   2, 'sign-in and sign-out are logged with the device'
+);
+
+-- A sign-out made offline is reported at the next sign-in with its real time.
+select pg_temp.act_as(:'coach_a', 'scorer');
+select public.record_logout('phone-2', now() - interval '2 days');
+select public.record_logout('phone-3', now() + interval '1 day');
+select public.record_logout('phone-4', now() - interval '90 days');
+select pg_temp.act_as_owner();
+select ok(
+  (select at < now() - interval '47 hours' and detail ->> 'reported_late' = 'true'
+   from public.activity_log where device_id = 'phone-2' and event = 'logout'),
+  'a late report keeps the time of the sign-out and says it was late'
+);
+select ok(
+  (select at <= now() and detail ->> 'reported_late' is null
+   from public.activity_log where device_id = 'phone-3' and event = 'logout'),
+  'a time in the future is not believed'
+);
+select ok(
+  (select at > now() - interval '1 minute'
+   from public.activity_log where device_id = 'phone-4' and event = 'logout'),
+  'a time older than 30 days is not believed'
 );
 
 -- Password change and reset.
