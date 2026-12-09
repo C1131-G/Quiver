@@ -46,3 +46,9 @@ export const maxPossible = (arrowsPerEnd: number, plannedEnds: number) =>
 /** Average points per arrow, to two decimals. */
 export const average = (total: number, arrows: number) =>
   arrows === 0 ? 0 : Math.round((total / arrows) * DECIMALS) / DECIMALS;
+
+/** Running total over the rounds completed so far (coach spec §9). */
+export const roundAverage = (total: number, completedRounds: number) =>
+  completedRounds === 0
+    ? 0
+    : Math.round((total / completedRounds) * DECIMALS) / DECIMALS;

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { average, maxPossible, rankAthletes } from "./ranking";
+import { average, maxPossible, rankAthletes, roundAverage } from "./ranking";
 
 const entry = (
   name: string,
@@ -71,5 +71,15 @@ describe("scores", () => {
   test("an average arrow is shown to two decimals", () => {
     expect(average(242, 30)).toBe(8.07);
     expect(average(0, 0)).toBe(0);
+  });
+});
+
+describe("round average", () => {
+  test("is the running total over the completed rounds", () => {
+    expect(roundAverage(223, 4)).toBe(55.75);
+  });
+
+  test("is zero before any round is complete", () => {
+    expect(roundAverage(19, 0)).toBe(0);
   });
 });

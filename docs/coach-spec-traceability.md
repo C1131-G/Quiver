@@ -24,7 +24,7 @@ pgTAP files live in `supabase/tests/database/`; `bun test` files sit next to the
 | §4.4 | Deactivate keeps past entries | #9 | `device_security.test.sql` | ✅ |
 | §4.4 | Admin reset + force logout on all devices | #9 | `device_security.test.sql` (sign out everywhere). Reset password and sign out are **two separate admin actions** | 🟡 |
 | §4.5 | Login screen: Show/Hide, Remember, Forgot, clear errors | #8, #9 | `sign-in-messages.test.ts` | 🟡 |
-| §4.5 | Sync status on the login screen | – | Not added to the sign-in screen (shown after sign-in) | ❌ |
+| §4.5 | Connection status on the login screen | #15 | Online/Offline line on sign-in; scores waiting to send are only known once signed in | 🟡 |
 | §4.6 | Activity log: login, logout, failures, password change, score change with user, date, time, device | #10 | `activity_log.test.sql`, `activity-rows.test.ts` | ✅ |
 
 ## §5–§7 Workflow, session setup, entry modes
@@ -50,7 +50,7 @@ pgTAP files live in `supabase/tests/database/`; `bun test` files sit next to the
 | §8.4 | Spec's example grid totals 59/115/170/223/242 | #12 | `scorecard.test.ts` ("specification's scorecard example") | ✅ |
 | §8.4 | Live summary bar (total, 10+X, X, average) | existing | no new test | 🟡 |
 | §8.5 | Summary before submit, incomplete rounds flagged, note | #6 | `session-summary.test.ts` | ✅ |
-| §8.6 | Live ranking and scorecards | #12 | `rankings.test.ts`, `ranking.test.ts`. **Phone ranks only the athletes this coach scores** (RLS); a cross-coach ranking needs a new RPC | 🟡 |
+| §8.6 | Live ranking and scorecards, all athletes of the assigned plan | #12, #15 | `rankings.test.ts`, `ranking.test.ts`, `template_standings.test.sql`. Other coaches' totals need a connection; offline shows this phone's athletes | ✅ |
 
 ## §9–§12 Rules, audit, sync, validation
 
@@ -58,7 +58,7 @@ pgTAP files live in `supabase/tests/database/`; `bun test` files sit next to the
 | --- | --- | --- | --- | --- |
 | §9 | Arrow points, totals, 10+X, X | existing | `arrows.test.ts`, `scorecard.test.ts` | ✅ |
 | §9 | Average per arrow to 2 decimals; maximum possible | #12 | `ranking.test.ts` (`average`, `maxPossible`) | ✅ |
-| §9 | Round average = running total ÷ completed rounds | – | **Not built** | ❌ |
+| §9 | Round average = running total ÷ completed rounds | #15 | `ranking.test.ts` (`roundAverage`); shown in the phone stats strip and on the web session page | ✅ |
 | §9 | Ranking: total → 10+X → X, equal rank | #12 | `ranking.test.ts`, web `board.test.ts` | ✅ |
 | §9.1 | Valid values by target face | existing | `arrows.test.ts` | ✅ |
 | §10 | Free edits before submission | #5 | `entry-gate.test.ts` | ✅ |
@@ -67,7 +67,7 @@ pgTAP files live in `supabase/tests/database/`; `bun test` files sit next to the
 | §11 | Per-arrow record: session, athlete, round, arrow, value, entry mode, coach, device, time | #11 | `sync_conflicts.test.sql`, `arrow-stamp.test.ts` | ✅ |
 | §11 | Save on device first, sync later, sync indicator | existing | `push.test.ts`, `sync-status.test.ts` | ✅ |
 | §11 | Same round edited on two devices: latest wins, admin alerted | #11 | `sync_conflicts.test.sql` | ✅ |
-| §11 | Main app keeps a full backup; import/export sessions | – | Session export to Excel exists; **no backup or import** | ❌ |
+| §11 | Main app keeps a full backup; import/export sessions | #15 | Settings → Download backup (JSON of athletes, plans, sessions). **No import**; not unit-tested | 🟡 |
 | §12 | Round needs exactly the configured arrows; Round N+1 after N | #5 | `end_submission.test.sql`, `entry-gate.test.ts` | ✅ |
 | §12 | Submit Session only when complete, or athlete Withdrawn with reason | #5, #6 | `session_withdrawn.test.sql`, `entry-gate.test.ts` | ✅ |
 | §12 | Coaches see only their own sessions | #3, #4 | `coach_scope.test.sql`, `least_privilege.test.sql` | ✅ |
@@ -81,7 +81,7 @@ pgTAP files live in `supabase/tests/database/`; `bun test` files sit next to the
 | §13 | Progress over time: total, average, 10+X % | existing | Performance weekly and summary tables, not retested | 🟡 |
 | §13 | Round-by-round analysis / fatigue | #13 | `fatigue.test.ts` | ✅ |
 | §13 | Athlete comparison | existing | `compare/*.test.ts` | ✅ |
-| §13 | Coach notes history | #6, #13 | Notes show per session and on the PDF; **no cross-session history page** | 🟡 |
+| §13 | Coach notes history | #6, #15 | Web "Coach notes" page, searchable; `use-notes.test.ts` | ✅ |
 
 ## §14 Future integration
 
@@ -92,5 +92,5 @@ Out of scope for this release (Athlete360, IANSEO, electronic targets). Arrow pl
 - Lockout is enforced by the database functions that the app calls. A client that talks to Supabase Auth directly bypasses it.
 - Conflict detection depends on each phone's clock (`entered_at`).
 - PDF export uses built-in Latin fonts; names in other scripts print as `?`.
-- `session_status.test.sql` fails 3 of 6 assertions. It failed before this work (it calls `admin_set_session_status(NULL, …)`), so it is untouched.
+- `session_status.test.sql` used to fail because the seed has no open session; it now creates its own (#15).
 - Nothing here was exercised on a physical phone or tablet, and Playwright could not run (browsers not installed in this environment).

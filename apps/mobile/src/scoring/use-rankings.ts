@@ -1,15 +1,43 @@
 import { coalesce, eq, isNull, useLiveQuery } from "@tanstack/react-db";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
 import { useScorerDb } from "@/db/scorer-db-context";
+import { supabase } from "@/lib/supabase";
 
 import { buildRankings } from "./rankings";
 
 const EMPTY: never[] = [];
 
+/** Totals for every athlete in the coach's plans; empty while offline. */
+const useRemoteStandings = () =>
+  useQuery({
+    queryFn: async () => {
+      if (!supabase) {
+        return [];
+      }
+      const { data, error } = await supabase.rpc("template_standings");
+      if (error) {
+        throw error;
+      }
+      return data.map((row) => ({
+        arrows: row.arrows,
+        athleteName: row.athlete_name,
+        sessionId: row.session_id,
+        tens: row.ten_plus_x_count,
+        total: row.total_points,
+        xs: row.x_count,
+      }));
+    },
+    queryKey: ["template-standings"],
+    refetchInterval: 30_000,
+    retry: false,
+  });
+
 /** Rankings of the sessions on this phone, live as scores are entered. */
 export const useRankings = () => {
   const { db } = useScorerDb();
+  const { data: remote } = useRemoteStandings();
   const { data: sessions } = useLiveQuery({
     query: (query) =>
       query
@@ -57,6 +85,6 @@ export const useRankings = () => {
       id: session.id,
       status: session.status,
     }));
-    return buildRankings(named, shot);
-  }, [arrows, ends, rounds, sessions]);
+    return buildRankings(named, shot, remote ?? EMPTY);
+  }, [arrows, ends, remote, rounds, sessions]);
 };

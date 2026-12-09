@@ -1413,6 +1413,18 @@ export type Database = {
           trashed_at: string;
         }[];
       };
+      template_standings: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          arrows: number;
+          athlete_name: string;
+          session_id: string;
+          template_id: string;
+          ten_plus_x_count: number;
+          total_points: number;
+          x_count: number;
+        }[];
+      };
     };
     Enums: {
       app_role: "admin" | "scorer";

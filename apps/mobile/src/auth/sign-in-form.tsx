@@ -18,6 +18,7 @@ import { Text } from "@/components/ui/text";
 import { supabaseEnv } from "@/lib/env";
 
 import { NOT_CONFIGURED, signIn } from "./auth-store";
+import { ConnectionLine } from "./connection-line";
 import { RememberDeviceToggle } from "./remember-device-toggle";
 
 const CONNECTION_ERROR =
@@ -186,6 +187,8 @@ export const SignInForm = () => {
           </form.Subscribe>
 
           <FieldError message={submitError} />
+
+          <ConnectionLine />
 
           <Button
             onPress={() => router.push("/forgot-password")}

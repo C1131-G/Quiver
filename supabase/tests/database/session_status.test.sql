@@ -25,10 +25,13 @@ as $$
     );
 $$;
 
+-- The seed holds no open session, so the test makes its own.
+insert into public.sessions (id, athlete_id, scorer_id, session_type, venue)
+select '66666666-6666-4666-8666-666666666601', a.id, :'scorer_id', 'training', 'outdoor'
+from public.athletes a limit 1;
 create temp table target as
 select id from public.sessions
-where status = 'in_progress' and trashed_at is null
-limit 1;
+where id = '66666666-6666-4666-8666-666666666601';
 grant select on target to authenticated;
 
 select pg_temp.act_as(:'admin_id', 'admin');

@@ -17,9 +17,20 @@ interface ShotArrow {
  * then 10+X, then X. Cancelled sessions count nowhere; withdrawn athletes and
  * sessions with no arrows yet are listed last without a rank.
  */
+/** Another coach's athlete, known only by totals from the server. */
+export interface RemoteStanding {
+  arrows: number;
+  athleteName: string;
+  sessionId: string;
+  tens: number;
+  total: number;
+  xs: number;
+}
+
 export const buildRankings = (
   sessions: readonly RankedSession[],
-  arrows: readonly ShotArrow[]
+  arrows: readonly ShotArrow[],
+  remote: readonly RemoteStanding[] = []
 ) => {
   const totals = new Map<
     string,
@@ -60,5 +71,26 @@ export const buildRankings = (
       },
     ];
   });
-  return rankAthletes(entries);
+  // This phone's own copy is the freshest, so the server only fills in
+  // athletes the phone does not hold.
+  const local = new Set(sessions.map((session) => session.id));
+  const others = remote.flatMap((standing) =>
+    local.has(standing.sessionId)
+      ? []
+      : [
+          {
+            arrows: standing.arrows,
+            athleteName: standing.athleteName,
+            average: average(standing.total, standing.arrows),
+            id: standing.sessionId,
+            name: standing.athleteName,
+            ranked: standing.arrows > 0,
+            status: "in_progress",
+            tens: standing.tens,
+            total: standing.total,
+            xs: standing.xs,
+          },
+        ]
+  );
+  return rankAthletes([...entries, ...others]);
 };
