@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "preview:e2e": "next build && node ../desktop/scripts/prepare-standalone.mjs && node --env-file=.env.local .next/standalone/apps/web/server.js",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "bun test",
     "test:e2e": "playwright test"
   },
