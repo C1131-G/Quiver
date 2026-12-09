@@ -118,3 +118,27 @@ describe("the specification's scorecard example (§8.4)", () => {
     expect(score.rows[4]?.complete).toBe(false);
   });
 });
+
+describe("the admin's arrow order (§6.2)", () => {
+  test("a full end stays in shooting order when the plan says so", () => {
+    const { arrows } = end(1, "7", "X", "9");
+    expect(
+      endDisplayOrder(arrows, 3, "as_entered").map(({ value }) => value)
+    ).toEqual(["7", "X", "9"]);
+  });
+
+  test("the scorecard follows the plan's order", () => {
+    const score = scoreRound(
+      { arrowOrder: "as_entered", arrowsPerEnd: 3, plannedEnds: 1 },
+      [end(1, "7", "X", "9")]
+    );
+    expect(score.rows[0]?.values).toEqual(["7", "X", "9"]);
+  });
+
+  test("sorting high to low stays the default", () => {
+    const score = scoreRound({ arrowsPerEnd: 3, plannedEnds: 1 }, [
+      end(1, "7", "X", "9"),
+    ]);
+    expect(score.rows[0]?.values).toEqual(["X", "9", "7"]);
+  });
+});

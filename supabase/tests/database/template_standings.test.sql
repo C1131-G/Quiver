@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(4);
+select plan(7);
 
 \set admin_id '00000000-0000-4000-8000-000000000001'
 \set coach_a '00000000-0000-4000-8000-000000000002'
@@ -42,6 +42,41 @@ select ('77777777-7777-4777-8777-77777777770' || n)::uuid, a.id,
        case n when 2 then :'coach_a'::uuid else :'coach_b'::uuid end,
        'training', 'outdoor', '77777777-7777-4777-8777-777777777701'
 from (select id, row_number() over () n from public.athletes limit 2) a;
+
+-- §7.3: only submitted rounds, or a completed session, count in the ranking.
+insert into public.rounds (id, session_id, round_no, distance_id, target_face_id, arrows_per_end, planned_ends)
+values ('77777777-7777-4777-8777-777777777711', '77777777-7777-4777-8777-777777777702', 1, 1, 1, 1, 2);
+insert into public.ends (id, round_id, end_no)
+values ('77777777-7777-4777-8777-777777777721', '77777777-7777-4777-8777-777777777711', 1);
+insert into public.arrows (end_id, arrow_no, value)
+values ('77777777-7777-4777-8777-777777777721', 1, '9');
+
+update public.sessions set entry_mode = 'session_wise'
+where id = '77777777-7777-4777-8777-777777777702';
+select pg_temp.act_as(:'coach_a', 'scorer');
+select is(
+  (select arrows from public.template_standings()
+   where session_id = '77777777-7777-4777-8777-777777777702'), 0,
+  'a session-wise session does not rank before it is completed'
+);
+select pg_temp.act_as_owner();
+update public.sessions set entry_mode = 'round_wise'
+where id = '77777777-7777-4777-8777-777777777702';
+select pg_temp.act_as(:'coach_a', 'scorer');
+select is(
+  (select arrows from public.template_standings()
+   where session_id = '77777777-7777-4777-8777-777777777702'), 0,
+  'a round-wise round does not rank before it is submitted'
+);
+select pg_temp.act_as_owner();
+update public.ends set submitted_at = now()
+where id = '77777777-7777-4777-8777-777777777721';
+select pg_temp.act_as(:'coach_a', 'scorer');
+select is(
+  (select total_points from public.template_standings()
+   where session_id = '77777777-7777-4777-8777-777777777702'), 9,
+  'a submitted round ranks'
+);
 
 select pg_temp.act_as(:'coach_a', 'scorer');
 select is(

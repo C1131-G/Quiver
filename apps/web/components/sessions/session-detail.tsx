@@ -81,6 +81,7 @@ const Scorecards = ({
     totalBefore += scoreEnds(round.ends).at(-1)?.running ?? 0;
     return (
       <RoundScorecard
+        arrowOrder={session.template?.arrow_order ?? "sorted"}
         correctedArrowIds={correctedArrowIds}
         key={round.id}
         round={round}

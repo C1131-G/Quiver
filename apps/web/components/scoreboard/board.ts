@@ -1,4 +1,5 @@
-import { rankAthletes } from "@workspace/shared/ranking";
+import { pointsOf } from "@workspace/shared/arrows";
+import { countsInRanking, rankAthletes } from "@workspace/shared/ranking";
 
 import type { AthleteRow, SessionSummary } from "@/lib/supabase/table-rows";
 
@@ -14,16 +15,22 @@ export interface PlannedRound {
 
 export interface LiveRound {
   distance: { meters: number } | null;
-  ends: { arrows: { arrow_no: number; value: string }[]; end_no: number }[];
+  ends: {
+    arrows: { arrow_no: number; value: string }[];
+    end_no: number;
+    submitted_at?: string | null;
+  }[];
   round_no: number;
 }
 
 export interface LiveSession {
   athlete_id: string;
   category: { name: string } | null;
+  entry_mode?: string | null;
   id: string;
   rounds: LiveRound[];
   started_at: string;
+  status?: string;
 }
 
 export interface BoardRow {
@@ -46,7 +53,12 @@ export interface BoardCategory {
   rows: BoardRow[];
 }
 
-export const countPlannedArrows = (rounds: readonly PlannedRound[]) =>
+/** The plan's number of sessions repeats its rounds, so it scales the total. */
+export const countPlannedArrows = (
+  rounds: readonly PlannedRound[],
+  sessionCount = 1
+) =>
+  sessionCount *
   rounds.reduce(
     (total, round) => total + round.arrows_per_end * round.planned_ends,
     0
@@ -102,33 +114,65 @@ const plannedDistance = (
   return usesOwnDistance ? athlete?.distance?.meters : undefined;
 };
 
-const scoresOf = (summary: SessionSummary | undefined) => ({
-  arrows: summary?.arrows ?? 0,
-  tens: summary?.ten_plus_x_count ?? 0,
-  total: summary?.total_points ?? 0,
-  xs: summary?.x_count ?? 0,
-});
+/**
+ * What counts in the live ranking (coach spec §7.3): a round-wise session's
+ * submitted rounds, a session-wise session once completed. A session with no
+ * entry mode keeps the server's totals.
+ */
+const scoresOf = (
+  summary: SessionSummary | undefined,
+  session: LiveSession | undefined
+) => {
+  if (!session?.entry_mode) {
+    return {
+      arrows: summary?.arrows ?? 0,
+      tens: summary?.ten_plus_x_count ?? 0,
+      total: summary?.total_points ?? 0,
+      xs: summary?.x_count ?? 0,
+    };
+  }
+  const counted = session.rounds.flatMap((round) =>
+    round.ends.flatMap((end) =>
+      countsInRanking({
+        endSubmitted: Boolean(end.submitted_at),
+        entryMode: session.entry_mode,
+        status: session.status ?? "in_progress",
+      })
+        ? end.arrows
+        : []
+    )
+  );
+  return {
+    arrows: counted.length,
+    tens: counted.filter((arrow) => arrow.value === "X" || arrow.value === "10")
+      .length,
+    total: counted.reduce((sum, arrow) => sum + pointsOf(arrow.value), 0),
+    xs: counted.filter((arrow) => arrow.value === "X").length,
+  };
+};
 
 const buildRow = ({
   athlete,
   athleteId,
   rounds,
   session,
+  sessionCount,
   summary,
 }: {
   athlete: AthleteRow | undefined;
   athleteId: string;
   rounds: readonly PlannedRound[];
   session: LiveSession | undefined;
+  sessionCount: number;
   summary: SessionSummary | undefined;
 }): BoardRow => {
   const latest = findLatestEnd(session?.rounds ?? []);
   const meters = session
     ? (latest.meters ?? session.rounds[0]?.distance?.meters)
     : plannedDistance(rounds, athlete);
-  const plannedArrows = countPlannedArrows(rounds);
+  const plannedArrows = countPlannedArrows(rounds, sessionCount);
   return {
-    ...scoresOf(summary),
+    ...scoresOf(summary, session),
     athleteId,
     distance: meters ? `${meters} m` : "—",
     latestEnd: latest.values,
@@ -145,12 +189,14 @@ export const buildBoard = ({
   athleteIds,
   athletes,
   rounds,
+  sessionCount = 1,
   sessions,
   summaries,
 }: {
   athleteIds: readonly string[];
   athletes: readonly AthleteRow[];
   rounds: readonly PlannedRound[];
+  sessionCount?: number;
   sessions: readonly LiveSession[];
   summaries: readonly SessionSummary[];
 }): BoardCategory[] => {
@@ -174,6 +220,7 @@ export const buildBoard = ({
       athleteId,
       rounds,
       session,
+      sessionCount,
       summary: session ? summaryBySession.get(session.id) : undefined,
     });
     categories.set(category, [...(categories.get(category) ?? []), row]);

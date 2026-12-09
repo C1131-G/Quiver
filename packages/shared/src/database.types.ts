@@ -1363,7 +1363,10 @@ export type Database = {
         Args: { p_device_id?: string; p_login_id: string };
         Returns: undefined;
       };
-      record_logout: { Args: { p_device_id?: string }; Returns: undefined };
+      record_logout: {
+        Args: { p_at?: string; p_device_id?: string };
+        Returns: undefined;
+      };
       request_password_reset: {
         Args: { p_login_id: string };
         Returns: undefined;

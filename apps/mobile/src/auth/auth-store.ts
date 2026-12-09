@@ -25,6 +25,7 @@ import {
   recordLogout,
   recordSuccess,
 } from "./login-gate";
+import { flushPendingLogout, serialisePendingLogout } from "./pending-logout";
 import { lockedMessage, wrongPasswordMessage } from "./sign-in-messages";
 import { isTrusted } from "./trusted-device";
 
@@ -103,13 +104,46 @@ const TRACKED_EVENTS = new Set<AuthChangeEvent>([
   "USER_UPDATED",
 ]);
 
+const PENDING_LOGOUT_KEY = "pending-logout";
+
+/** Sends a sign-out kept from an earlier offline session; never blocks sign-in. */
+const reportPendingLogout = async (userId: string) => {
+  try {
+    await flushPendingLogout({
+      clear: async () => {
+        await secureStorage.removeItem(PENDING_LOGOUT_KEY);
+      },
+      read: async () => await secureStorage.getItem(PENDING_LOGOUT_KEY),
+      send: ({ at, deviceId }) => recordLogout(deviceId, at),
+      userId,
+    });
+  } catch {
+    // The report stays on the phone for the next sign-in.
+  }
+};
+
 /**
- * Tells the activity log this phone signed out. Best effort and short: with
- * no signal the phone still signs out, and that sign-out is simply not logged.
+ * Tells the activity log this phone signed out. Short, and it never blocks
+ * signing out: with no signal the sign-out is kept on the phone and reported
+ * at that coach's next sign-in, with the time it happened.
  */
 const reportLogout = async () => {
   try {
-    await recordLogout(await getDeviceId());
+    const deviceId = await getDeviceId();
+    const { data } = (await supabase?.auth.getSession()) ?? {};
+    if (await recordLogout(deviceId)) {
+      return;
+    }
+    if (data?.session) {
+      await secureStorage.setItem(
+        PENDING_LOGOUT_KEY,
+        serialisePendingLogout({
+          at: new Date().toISOString(),
+          deviceId,
+          userId: data.session.user.id,
+        })
+      );
+    }
   } catch {
     // Signing out must never wait on the log.
   }
@@ -213,6 +247,7 @@ export const signIn = async (
   }
   await Promise.all([
     recordSuccess(loginId, deviceId),
+    reportPendingLogout(data.user.id),
     saveTrust(remember),
     saveOfflineUnlock(password),
   ]);

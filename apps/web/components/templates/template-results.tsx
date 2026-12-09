@@ -49,7 +49,7 @@ import {
   useResetSession,
   useTrashTemplateSessions,
 } from "@/components/sessions/use-session-admin";
-import { formatDate } from "@/lib/format";
+import { formatDayDate } from "@/lib/format";
 import { openScoreboard } from "@/lib/open-scoreboard";
 import type { SessionSummary } from "@/lib/supabase/table-rows";
 
@@ -423,7 +423,7 @@ export const TemplateResults = ({ templateId }: { templateId: string }) => {
             </Button>
           </>
         }
-        description={`${formatDate(template.session_date)} · ${SESSION_TYPE_LABELS[template.session_type]} · ${VENUE_LABELS[template.venue]}`}
+        description={`${formatDayDate(template.session_date)} · ${SESSION_TYPE_LABELS[template.session_type]} · ${VENUE_LABELS[template.venue]}`}
         title={template.title}
       />
       <DataTable

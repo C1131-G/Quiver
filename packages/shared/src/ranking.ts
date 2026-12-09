@@ -52,3 +52,27 @@ export const roundAverage = (total: number, completedRounds: number) =>
   completedRounds === 0
     ? 0
     : Math.round((total / completedRounds) * DECIMALS) / DECIMALS;
+
+/**
+ * Whether an arrow is in the live ranking yet (coach spec §7.3). Round-wise
+ * entry counts a round once it is submitted, session-wise entry counts the
+ * whole session once it is completed, and a session with no entry mode (one
+ * scored before plans had a mode) counts everything shot.
+ */
+export const countsInRanking = ({
+  endSubmitted,
+  entryMode,
+  status,
+}: {
+  endSubmitted: boolean;
+  entryMode: string | null | undefined;
+  status: string;
+}) => {
+  if (entryMode === "round_wise") {
+    return endSubmitted;
+  }
+  if (entryMode === "session_wise") {
+    return status === "completed";
+  }
+  return true;
+};

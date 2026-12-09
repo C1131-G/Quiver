@@ -1,3 +1,4 @@
+import type { ArrowOrder } from "@workspace/shared/scorecard";
 import {
   Card,
   CardContent,
@@ -19,20 +20,22 @@ import {
 import { formatRoundFormat } from "@/lib/format";
 
 import { ArrowValue } from "./arrow-value";
-import { highToLow } from "./score-editor";
+import { endInReadingOrder } from "./score-editor";
 import { scoreEnds } from "./session-score";
 import type { SessionRound } from "./use-sessions";
 
 /**
- * One round as a range scorecard: each end's arrows from highest to lowest,
+ * One round as a range scorecard: each end's arrows in the admin's order,
  * the end score, the running score for this distance ("Dist"), the running
  * score for the session ("Total"), and the 10 + X and X counts.
  */
 export const RoundScorecard = ({
+  arrowOrder,
   correctedArrowIds,
   round,
   totalBefore,
 }: {
+  arrowOrder: ArrowOrder;
   correctedArrowIds: Set<string>;
   round: SessionRound;
   totalBefore: number;
@@ -93,16 +96,18 @@ export const RoundScorecard = ({
                   <TableCell>{scored.end.end_no}</TableCell>
                   <TableCell>
                     <div className="flex gap-1">
-                      {highToLow(scored.end.arrows).map((arrow) => (
-                        <span className="relative" key={arrow.id}>
-                          <ArrowValue value={arrow.value} />
-                          {correctedArrowIds.has(arrow.id) ? (
-                            <span className="bg-foreground absolute -top-0.5 -right-0.5 size-2">
-                              <span className="sr-only">(corrected)</span>
-                            </span>
-                          ) : null}
-                        </span>
-                      ))}
+                      {endInReadingOrder(scored.end.arrows, arrowOrder).map(
+                        (arrow) => (
+                          <span className="relative" key={arrow.id}>
+                            <ArrowValue value={arrow.value} />
+                            {correctedArrowIds.has(arrow.id) ? (
+                              <span className="bg-foreground absolute -top-0.5 -right-0.5 size-2">
+                                <span className="sr-only">(corrected)</span>
+                              </span>
+                            ) : null}
+                          </span>
+                        )
+                      )}
                     </div>
                   </TableCell>
                   <TableCell className="text-right">{scored.points}</TableCell>

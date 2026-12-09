@@ -25,9 +25,18 @@ import {
 } from "./scoring-screen-helpers";
 import type { SessionTab } from "./session-tabs";
 import { SessionTabs } from "./session-tabs";
+import { screenTitle } from "./tab-label";
 import { useEntryModeOfSession } from "./use-entry-mode";
 import { arrowProgress, useScorecard } from "./use-scorecard";
 import { useScoringScreenActions } from "./use-scoring-screen-actions";
+
+/** The admin's name for the session, under the athlete tabs (§8.4). */
+const SessionName = ({ title }: { title: string | null | undefined }) =>
+  title ? (
+    <Text numberOfLines={1} variant="muted">
+      {title}
+    </Text>
+  ) : null;
 
 const NoRounds = ({
   athleteTabs,
@@ -69,7 +78,7 @@ export const ScoringScreen = ({
   const roundIndex = chosenRoundIndex ?? currentRoundIndex(cards, mode);
   const card = cards[roundIndex];
   const distribution = distributionFor(cards);
-  const title = session?.athleteName ?? "Scoring";
+  const title = screenTitle(session);
   const { editableEndNo, targetEndNo, targetShot } = endsFor(
     card,
     chosenEndNo,
@@ -152,6 +161,7 @@ export const ScoringScreen = ({
       <Stack.Screen options={{ title }} />
       {athleteTabs}
       <View className="flex-1 gap-2 p-3">
+        <SessionName title={session?.title} />
         {syncIssue ? <SyncIssueNotice issue={syncIssue} /> : null}
         <ScorecardSummary
           cards={cards}

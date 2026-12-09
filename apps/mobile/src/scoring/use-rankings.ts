@@ -1,5 +1,6 @@
 import { coalesce, eq, isNull, useLiveQuery } from "@tanstack/react-db";
 import { useQuery } from "@tanstack/react-query";
+import { countsInRanking } from "@workspace/shared/ranking";
 import { useMemo } from "react";
 
 import { useScorerDb } from "@/db/scorer-db-context";
@@ -48,6 +49,7 @@ export const useRankings = () => {
         )
         .select(({ athlete, session }) => ({
           athleteName: athlete?.full_name ?? "Athlete",
+          entryMode: session.entry_mode,
           id: session.id,
           status: session.status,
         })),
@@ -70,15 +72,35 @@ export const useRankings = () => {
     const sessionOfRound = new Map(
       (rounds ?? EMPTY).map((round) => [round.id, round.session_id])
     );
-    const sessionOfEnd = new Map(
+    const sessionById = new Map(
+      (sessions ?? EMPTY).map((session) => [session.id, session])
+    );
+    const endInfo = new Map(
       (ends ?? EMPTY).flatMap((end) => {
         const sessionId = sessionOfRound.get(end.round_id);
-        return sessionId ? [[end.id, sessionId] as const] : [];
+        return sessionId
+          ? [
+              [
+                end.id,
+                { sessionId, submitted: Boolean(end.submitted_at) },
+              ] as const,
+            ]
+          : [];
       })
     );
+    // Only submitted rounds (or completed sessions) count in the ranking.
     const shot = (arrows ?? EMPTY).flatMap((arrow) => {
-      const sessionId = sessionOfEnd.get(arrow.end_id);
-      return sessionId ? [{ sessionId, value: arrow.value }] : [];
+      const info = endInfo.get(arrow.end_id);
+      const session = info ? sessionById.get(info.sessionId) : undefined;
+      return info &&
+        session &&
+        countsInRanking({
+          endSubmitted: info.submitted,
+          entryMode: session.entryMode,
+          status: session.status,
+        })
+        ? [{ sessionId: info.sessionId, value: arrow.value }]
+        : [];
     });
     const named = (sessions ?? EMPTY).map((session) => ({
       athleteName: session.athleteName ?? "Athlete",

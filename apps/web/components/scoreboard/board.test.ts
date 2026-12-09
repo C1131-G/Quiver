@@ -124,6 +124,85 @@ test("shows each planned athlete once, started or not", () => {
   });
 });
 
+test("the number of sessions multiplies what an athlete is due to shoot (§6.2)", () => {
+  const [group] = buildBoard({
+    athleteIds: ["asha"],
+    athletes: [athlete("asha")],
+    rounds,
+    sessionCount: 2,
+    sessions: [],
+    summaries: [],
+  });
+  const single = buildBoard({
+    athleteIds: ["asha"],
+    athletes: [athlete("asha")],
+    rounds,
+    sessions: [],
+    summaries: [],
+  });
+  expect(group?.rows[0]?.plannedArrows).toBe(
+    2 * (single[0]?.rows[0]?.plannedArrows ?? 0)
+  );
+  expect(group?.rows[0]?.maxPoints).toBe(
+    2 * (single[0]?.rows[0]?.maxPoints ?? 0)
+  );
+});
+
+const shootingTwoEnds = (
+  entryMode: "round_wise" | "session_wise",
+  status: "completed" | "in_progress"
+): LiveSession => ({
+  ...session("asha"),
+  entry_mode: entryMode,
+  rounds: [
+    {
+      distance: null,
+      ends: [
+        {
+          arrows: [{ arrow_no: 1, value: "X" }],
+          end_no: 1,
+          submitted_at: "2026-11-27T10:05:00Z",
+        },
+        {
+          arrows: [{ arrow_no: 1, value: "9" }],
+          end_no: 2,
+          submitted_at: null,
+        },
+      ],
+      round_no: 1,
+    },
+  ],
+  status,
+});
+
+const rowOf = (live: LiveSession) =>
+  buildBoard({
+    athleteIds: ["asha"],
+    athletes: [athlete("asha")],
+    rounds,
+    sessions: [live],
+    summaries: [summary(live, 19, 1)],
+  })[0]?.rows[0];
+
+test("a round-wise session ranks only its submitted rounds (§7.3)", () => {
+  expect(rowOf(shootingTwoEnds("round_wise", "in_progress"))).toMatchObject({
+    arrows: 1,
+    total: 10,
+    xs: 1,
+  });
+});
+
+test("a session-wise session ranks only once completed", () => {
+  expect(rowOf(shootingTwoEnds("session_wise", "in_progress"))).toMatchObject({
+    arrows: 0,
+    total: 0,
+  });
+  expect(rowOf(shootingTwoEnds("session_wise", "completed"))).toMatchObject({
+    arrows: 2,
+    total: 19,
+  });
+});
+
 test("ranks by total then 10+X, sharing equal ranks", () => {
   const scores = new Map([
     ["a", { tens: 1, total: 50 }],

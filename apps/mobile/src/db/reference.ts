@@ -15,7 +15,7 @@ const ATHLETE_COLUMNS =
 
 const TEMPLATE_COLUMNS = `
   id, session_date, session_type, title, venue,
-  start_time, time_of_day, submission_mode, arrow_order,
+  start_time, time_of_day, submission_mode, arrow_order, session_count,
   rounds:session_template_rounds(round_no, arrows_per_end, distance_id, planned_ends, target_face_id),
   athletes:session_template_athletes(athlete_id, target_position)
 `;

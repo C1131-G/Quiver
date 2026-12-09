@@ -1,17 +1,22 @@
 import type { Athlete, Session, SessionTemplate } from "@/db/rows";
 import type { NewSession, RoundDraft } from "@/scoring/actions";
 
-/** The template's rounds for one athlete; an empty distance or face is theirs. */
+/**
+ * The template's rounds for one athlete; an empty distance or face is theirs.
+ * The plan's number of sessions repeats the whole set of rounds in order.
+ */
 export const roundsFor = (
   template: SessionTemplate,
   athlete: Athlete
 ): RoundDraft[] =>
-  template.rounds.map((round) => ({
-    arrowsPerEnd: round.arrows_per_end,
-    distanceId: round.distance_id ?? athlete.distance_id,
-    plannedEnds: round.planned_ends,
-    targetFaceId: round.target_face_id ?? athlete.target_face_id,
-  }));
+  Array.from({ length: template.session_count ?? 1 }).flatMap(() =>
+    template.rounds.map((round) => ({
+      arrowsPerEnd: round.arrows_per_end,
+      distanceId: round.distance_id ?? athlete.distance_id,
+      plannedEnds: round.planned_ends,
+      targetFaceId: round.target_face_id ?? athlete.target_face_id,
+    }))
+  );
 
 /** One new session per athlete, as the admin planned it. */
 export const sessionsFromTemplate = (
@@ -61,6 +66,21 @@ export const roundsLabel = (template: Pick<SessionTemplate, "rounds">) =>
   template.rounds
     .map((round) => `${round.planned_ends} × ${round.arrows_per_end}`)
     .join(" + ");
+
+/**
+ * "70 m + 50 m": the distances the admin set, each once and in round order.
+ * Rounds left at the athlete's own distance name none (coach spec §8.2).
+ */
+export const distanceLabel = (
+  template: Pick<SessionTemplate, "rounds">,
+  distances: readonly { id: number; meters: number }[]
+) => {
+  const meters = template.rounds.flatMap((round) => {
+    const found = distances.find((row) => row.id === round.distance_id);
+    return found ? [`${found.meters} m`] : [];
+  });
+  return [...new Set(meters)].join(" + ");
+};
 
 /** "07:30 FN", or nothing when the admin set no time. */
 export const timeLabel = (

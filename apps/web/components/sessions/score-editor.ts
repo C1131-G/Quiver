@@ -1,3 +1,5 @@
+import type { ArrowOrder } from "@workspace/shared/scorecard";
+
 /**
  * The admin score editor's model: a draft of changed cells over the saved
  * scorecard. Pure functions, so the grid, the totals and what gets saved all
@@ -90,6 +92,20 @@ export const highToLow = <TArrow extends { value: string }>(arrows: TArrow[]) =>
   arrows.toSorted(
     (arrowA, arrowB) => RANK.indexOf(arrowB.value) - RANK.indexOf(arrowA.value)
   );
+
+/**
+ * How a finished end reads on the scorecard: highest first, unless the admin
+ * chose to keep the order the arrows were shot in (coach spec §6.2).
+ */
+export const endInReadingOrder = <
+  TArrow extends { arrow_no: number; value: string },
+>(
+  arrows: TArrow[],
+  order: ArrowOrder
+) =>
+  order === "as_entered"
+    ? arrows.toSorted((arrowA, arrowB) => arrowA.arrow_no - arrowB.arrow_no)
+    : highToLow(arrows);
 
 export interface GridRow {
   /** Running total for this round (the scorecard's "Dist" column). */

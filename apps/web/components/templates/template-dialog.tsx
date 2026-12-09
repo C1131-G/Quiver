@@ -1,5 +1,6 @@
 "use client";
 
+import { weekdayOf } from "@workspace/shared/weekday";
 import { Button } from "@workspace/ui/components/button";
 import { Checkbox } from "@workspace/ui/components/checkbox";
 import {
@@ -117,7 +118,12 @@ const TemplateForm = ({
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="template-date">Date</FieldLabel>
+            <FieldLabel htmlFor="template-date">
+              Date{" "}
+              <span className="text-muted-foreground font-normal">
+                {weekdayOf(draft.sessionDate)}
+              </span>
+            </FieldLabel>
             <Input
               id="template-date"
               onChange={(event) => set("sessionDate", event.target.value)}

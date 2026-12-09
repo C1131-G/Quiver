@@ -1,5 +1,6 @@
 import { PDF_TITLE_SIZE, createPdf } from "@/lib/reports/pdf";
 
+import { endInReadingOrder } from "./score-editor";
 import { scoreEnds } from "./session-score";
 import type { SessionDetail } from "./use-sessions";
 
@@ -73,7 +74,10 @@ export const toScorecardInput = (session: SessionDetail): ScorecardInput => {
         endNo: end.end.end_no,
         running: end.running,
         total: end.points,
-        values: end.end.arrows.map((arrow) => arrow.value),
+        values: endInReadingOrder(
+          end.end.arrows,
+          session.template?.arrow_order ?? "sorted"
+        ).map((arrow) => arrow.value),
       })),
       label: `Round ${round.round_no}${round.distance ? ` · ${round.distance.meters} m` : ""}`,
     };

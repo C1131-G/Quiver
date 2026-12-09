@@ -25,26 +25,28 @@ pgTAP files live in `supabase/tests/database/`; `bun test` files sit next to the
 | §4.4 | Admin reset + force logout on all devices | #9 | `device_security.test.sql` (sign out everywhere). Reset password and sign out are **two separate admin actions** | 🟡 |
 | §4.5 | Login screen: Show/Hide, Remember, Forgot, clear errors | #8, #9 | `sign-in-messages.test.ts` | 🟡 |
 | §4.5 | Connection status on the login screen | #15 | Online/Offline line on sign-in; scores waiting to send are only known once signed in | 🟡 |
-| §4.6 | Activity log: login, logout, failures, password change, score change with user, date, time, device | #10 | `activity_log.test.sql`, `activity-rows.test.ts` | ✅ |
+| §4.6 | Activity log: login, logout, failures, password change, score change with user, date, time, device | #10, #24 | `activity_log.test.sql`, `activity-rows.test.ts`. A sign-out made offline is kept and reported at that coach's next sign-in with its real time (`pending-logout.test.ts`, `activity_log.test.sql`) | ✅ |
 
 ## §5–§7 Workflow, session setup, entry modes
 
 | Spec | Requirement | Issue | Test / evidence | Status |
 | --- | --- | --- | --- | --- |
 | §5 | Admin creates, assigns coaches, publishes session | #3 | `session_setup.test.sql`, `coach_scope.test.sql` | ✅ |
-| §6.1 | Name, date, day, time (FN/AN), type, venue, participants, coaches | #3 | `session_setup.test.sql` | ✅ |
-| §6.2 | Bow type, distance, face, rounds, arrows, number of sessions, allowed entry mode, arrow order | #3 | `session_setup.test.sql`, `session_templates.test.sql` | ✅ |
+| §6.1 | Name, date, day, time (FN/AN), type, venue, participants, coaches | #3, #23 | `session_setup.test.sql`, `weekday.test.ts` (day name on the date field, schedule table and phone cards) | ✅ |
+| §6.2 | Bow type, distance, face, rounds, arrows, number of sessions, allowed entry mode, arrow order | #3, #18, #19 | `session_setup.test.sql`, `session_templates.test.sql`. Arrow order is applied on the phone and dashboard scorecards and the PDF (`scorecard.test.ts`, `score-editor.test.ts`); number of sessions repeats the rounds when starting and scales the scoreboard (`scheduled-sessions.test.ts`, `board.test.ts`) | ✅ |
 | §6.3 | Athlete record fields | – | Already present before this work (`athletes`) | 🟡 |
 | §7.1 | Round-wise: submit one round, next opens, reopen until final submit, changes logged | #5, #7 | `end_submission.test.sql`, `correction_requests.test.sql`, `entry-gate.test.ts`, `submission.test.ts` | ✅ |
 | §7.2 | Session-wise: full grid, any order, draft on device, Submit Session | #5 | `submission.test.ts`, `entry-gate.test.ts` | ✅ |
 | §7.3 | Both modes store identical per-arrow records | #5 | `end_submission.test.sql` | ✅ |
+| §7.3 | Live ranking counts submitted rounds (round-wise) or completed sessions (session-wise) | #22 | `ranking.test.ts` (`countsInRanking`), `board.test.ts`, `template_standings.test.sql` | ✅ |
 
 ## §8 Screens
 
 | Spec | Requirement | Issue | Test / evidence | Status |
 | --- | --- | --- | --- | --- |
-| §8.2 | My Sessions grouped Today / Upcoming / Completed with status | #4 | `scheduled-sessions.test.ts` | ✅ |
-| §8.3 | Session Home with Rankings, Scorecards, Notes | #4, #6, #12 | Rankings is a top-level screen, not a button on Session Home | 🟡 |
+| §8.2 | My Sessions grouped Today / Upcoming / Completed with status, distance, day | #4, #23 | `scheduled-sessions.test.ts` (`distanceLabel`) | ✅ |
+| §8.3 | Session Home: per-athlete round, running total, progress; Round-wise / Session-wise / Rankings / Scorecards / Notes buttons | #4, #6, #12, #20 | `athlete-progress.test.ts`. The buttons are not covered by a test. Scorecards and Notes open the athlete's scoring screen, where the scorecard and the submit note live | 🟡 |
+| §8.4 | Header shows target position and session name | #21 | `tab-label.test.ts` | ✅ |
 | §8.4 | Score grid, colour keypad, disabled values per face | existing | `arrows.test.ts` (`valuesForFace`), `scorecard.test.ts` | ✅ |
 | §8.4 | Delete Arrow, Undo, Delete Round | existing | **No automated test** for `deleteLastArrow`, `undoLastArrow`, `clearEnd` | 🟡 |
 | §8.4 | Spec's example grid totals 59/115/170/223/242 | #12 | `scorecard.test.ts` ("specification's scorecard example") | ✅ |
@@ -89,6 +91,7 @@ Out of scope for this release (Athlete360, IANSEO, electronic targets). Arrow pl
 
 ## Known limitations carried into release
 
+- Backup import is not built; only export exists.
 - Lockout is enforced by the database functions that the app calls. A client that talks to Supabase Auth directly bypasses it.
 - Conflict detection depends on each phone's clock (`entered_at`).
 - PDF export uses built-in Latin fonts; names in other scripts print as `?`.

@@ -5,6 +5,7 @@ import { expect, test } from "bun:test";
 import type { Athlete, SessionTemplate } from "@/db/rows";
 
 import {
+  distanceLabel,
   groupTemplates,
   roundsLabel,
   sessionsFromTemplate,
@@ -67,6 +68,51 @@ test("each athlete shoots the plan at their own distance where none is set", () 
     title: "State trials",
     venue: "outdoor",
   });
+});
+
+test("the number of sessions repeats the plan's rounds in order (§6.2)", () => {
+  const [first] = sessionsFromTemplate(
+    { ...template, session_count: 2 },
+    [athlete("a1", 3, 4)],
+    "scorer"
+  );
+  expect(first?.rounds.map((round) => round.plannedEnds)).toEqual([
+    6, 10, 6, 10,
+  ]);
+});
+
+test("a plan without a session count is shot once", () => {
+  const [first] = sessionsFromTemplate(
+    template,
+    [athlete("a1", 3, 4)],
+    "scorer"
+  );
+  expect(first?.rounds).toHaveLength(2);
+});
+
+const roundAt = (roundNo: number, distanceId: number | null) => ({
+  arrows_per_end: 6,
+  distance_id: distanceId,
+  planned_ends: 6,
+  round_no: roundNo,
+  target_face_id: null,
+});
+const lookup = [
+  { id: 9, meters: 50 },
+  { id: 3, meters: 70 },
+];
+
+test("the card names the plan's distances once each (§8.2)", () => {
+  expect(
+    distanceLabel(
+      { rounds: [roundAt(1, 3), roundAt(2, 9), roundAt(3, 9)] },
+      lookup
+    )
+  ).toBe("70 m + 50 m");
+});
+
+test("rounds at the athlete's own distance name none", () => {
+  expect(distanceLabel({ rounds: [roundAt(1, null)] }, lookup)).toBe("");
 });
 
 test("a cancelled session lets the athlete start the plan again", () => {
