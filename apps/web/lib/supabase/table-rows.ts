@@ -23,6 +23,10 @@ const sessionTypeSchema = z.enum([
   "competition",
 ] satisfies Enums["session_type"][]);
 const venueSchema = z.enum(["indoor", "outdoor"] satisfies Enums["venue"][]);
+const arrowOrderSchema = z.enum([
+  "sorted",
+  "as_entered",
+] satisfies Enums["arrow_order"][]);
 const sessionStatusSchema = z.enum([
   "in_progress",
   "completed",
@@ -219,6 +223,7 @@ export const sessionDetailSchema = z.object({
   session_type: sessionTypeSchema,
   started_at: isoDateTimeSchema,
   status: sessionStatusSchema,
+  template: z.object({ arrow_order: arrowOrderSchema }).nullable(),
   title: z.string().nullable(),
   venue: venueSchema,
 });

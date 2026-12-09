@@ -16,7 +16,11 @@ export interface ScoredEnd {
   endNo: number;
 }
 
+/** How the admin wants a full end read (coach spec §6.2). */
+export type ArrowOrder = "sorted" | "as_entered";
+
 export interface RoundPlan {
+  arrowOrder?: ArrowOrder;
   arrowsPerEnd: number;
   plannedEnds: number;
 }
@@ -49,14 +53,20 @@ const isTenPlusX = (value: string) => value === "X" || value === "10";
 const byArrowNo = (arrowA: ScoredArrow, arrowB: ScoredArrow) =>
   arrowA.arrowNo - arrowB.arrowNo;
 
-/** Entry order while an end is being shot; highest first once it is full. */
+/**
+ * Entry order while an end is being shot; once it is full, highest first
+ * unless the admin chose to keep the order the arrows were entered in.
+ */
 export const endDisplayOrder = (
   arrows: readonly ScoredArrow[],
-  arrowsPerEnd: number
+  arrowsPerEnd: number,
+  order: ArrowOrder = "sorted"
 ) => {
   // oxlint-disable-next-line unicorn/no-array-sort, unicorn/prefer-spread -- toSorted() is unimplemented on the Hermes engine QuiverScore runs on
   const inOrder = arrows.slice().sort(byArrowNo);
-  return inOrder.length >= arrowsPerEnd ? highToLow(inOrder) : inOrder;
+  return order === "sorted" && inOrder.length >= arrowsPerEnd
+    ? highToLow(inOrder)
+    : inOrder;
 };
 
 /** Every planned end of a round, with totals carried from `totalBefore`. */
@@ -75,7 +85,8 @@ export const scoreRound = (
   for (let endNo = 1; endNo <= plan.plannedEnds; endNo += 1) {
     const arrows = endDisplayOrder(
       arrowsByEnd.get(endNo) ?? [],
-      plan.arrowsPerEnd
+      plan.arrowsPerEnd,
+      plan.arrowOrder
     );
     const values = Array.from(
       { length: plan.arrowsPerEnd },

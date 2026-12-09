@@ -5,6 +5,7 @@ import { describe, expect, test } from "bun:test";
 import type { EditorRound } from "./score-editor";
 import {
   directionForKey,
+  endInReadingOrder,
   highToLow,
   moveFrom,
   savedValues,
@@ -164,6 +165,20 @@ test("ends read from the highest arrow to the lowest", () => {
     "1",
     "M",
   ]);
+});
+
+test("the admin's arrow order keeps an end as it was shot (§6.2)", () => {
+  const arrows = [
+    { arrow_no: 2, value: "9" },
+    { arrow_no: 1, value: "M" },
+    { arrow_no: 3, value: "X" },
+  ];
+  expect(
+    endInReadingOrder(arrows, "as_entered").map((arrow) => arrow.value)
+  ).toEqual(["M", "9", "X"]);
+  expect(
+    endInReadingOrder(arrows, "sorted").map((arrow) => arrow.value)
+  ).toEqual(["X", "9", "M"]);
 });
 
 test("arrow keys move the selection; other keys do not", () => {

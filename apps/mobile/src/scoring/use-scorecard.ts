@@ -1,5 +1,9 @@
 import { eq, useLiveQuery } from "@tanstack/react-db";
-import type { RoundScore, ScoredEnd } from "@workspace/shared/scorecard";
+import type {
+  ArrowOrder,
+  RoundScore,
+  ScoredEnd,
+} from "@workspace/shared/scorecard";
 import { nextEndToScore, scoreRound } from "@workspace/shared/scorecard";
 import { useMemo } from "react";
 
@@ -71,8 +75,12 @@ export const useScorecard = (sessionId: string) => {
         .leftJoin({ athlete: db.athletes }, ({ athlete, session }) =>
           eq(athlete.id, session.athlete_id)
         )
+        .leftJoin({ template: db.sessionTemplates }, ({ session, template }) =>
+          eq(template.id, session.template_id)
+        )
         .where(({ session }) => eq(session.id, sessionId))
-        .select(({ athlete, session }) => ({
+        .select(({ athlete, session, template }) => ({
+          arrowOrder: template?.arrow_order,
           athleteName: athlete?.full_name,
           id: session.id,
           sessionDate: session.session_date,
@@ -128,6 +136,10 @@ export const useScorecard = (sessionId: string) => {
     queryKey: ["lookups", "target-faces"],
   });
 
+  // A plan can keep the arrows in the order they were shot (spec §6.2).
+  const arrowOrder: ArrowOrder =
+    header?.arrowOrder === "as_entered" ? "as_entered" : "sorted";
+
   const cards = useMemo(() => {
     const byRound = groupByRound(ends ?? EMPTY, arrows ?? EMPTY);
     const meters = new Map(
@@ -139,6 +151,7 @@ export const useScorecard = (sessionId: string) => {
     for (const round of rounds ?? EMPTY) {
       const roundEnds = byRound.get(round.id) ?? new Map();
       const plan = {
+        arrowOrder,
         arrowsPerEnd: round.arrows_per_end,
         plannedEnds: round.planned_ends,
       };
@@ -158,7 +171,7 @@ export const useScorecard = (sessionId: string) => {
       });
     }
     return result;
-  }, [arrows, distances, ends, faces, rounds]);
+  }, [arrowOrder, arrows, distances, ends, faces, rounds]);
 
   return { cards, session: header };
 };
