@@ -46,6 +46,7 @@ export const columnsOf = {
     entry_mode: row.entry_mode ?? null,
     event_id: row.event_id,
     id: row.id,
+    notes: row.notes ?? null,
     scorer_id: row.scorer_id,
     session_date: row.session_date,
     session_type: row.session_type,
@@ -55,6 +56,7 @@ export const columnsOf = {
     title: row.title,
     updated_at: row.updated_at,
     venue: row.venue,
+    withdrawn_reason: row.withdrawn_reason ?? null,
   }),
 } satisfies {
   [TTable in SyncedTable]: (row: SyncedRows[TTable]) => SyncedRows[TTable];

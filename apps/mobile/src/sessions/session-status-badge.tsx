@@ -7,6 +7,7 @@ const STATUS_BADGES = {
   cancelled: { label: "Cancelled", variant: "secondary" },
   completed: { label: "Submitted", variant: "outline" },
   in_progress: { label: "In progress", variant: "default" },
+  withdrawn: { label: "Withdrawn", variant: "secondary" },
 } as const satisfies Record<
   Session["status"],
   { label: string; variant: "default" | "outline" | "secondary" }

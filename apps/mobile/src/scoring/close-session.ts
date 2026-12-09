@@ -11,12 +11,17 @@ type FinalStatus = Exclude<Session["status"], "in_progress">;
 const closeAs = async (
   db: ScorerDb,
   sessionId: string,
-  status: FinalStatus
+  status: FinalStatus,
+  details: { note?: string; withdrawnReason?: string } = {}
 ) => {
   const now = new Date().toISOString();
   await writeLocally(db, () => {
     db.sessions.update(sessionId, (draft) => {
       draft.status = status;
+      if (details.note !== undefined) {
+        draft.notes = details.note === "" ? null : details.note;
+      }
+      draft.withdrawn_reason = details.withdrawnReason ?? null;
       // The server only accepts a completion time on a completed session.
       draft.completed_at = status === "completed" ? now : null;
       draft.updated_at = now;
@@ -24,9 +29,19 @@ const closeAs = async (
   });
 };
 
-/** Submits the session. From now on only an admin can change its scores. */
-export const submitSession = (db: ScorerDb, sessionId: string) =>
-  closeAs(db, sessionId, "completed");
+/**
+ * Submits the session with the coach's closing note. From now on only an
+ * admin can change its scores.
+ */
+export const submitSession = (db: ScorerDb, sessionId: string, note = "") =>
+  closeAs(db, sessionId, "completed", { note: note.trim() });
+
+/** The athlete did not shoot: closes the session with the reason. */
+export const withdrawAthlete = (
+  db: ScorerDb,
+  sessionId: string,
+  reason: string
+) => closeAs(db, sessionId, "withdrawn", { withdrawnReason: reason.trim() });
 
 /**
  * Whether the session can be deleted rather than cancelled: it is still in

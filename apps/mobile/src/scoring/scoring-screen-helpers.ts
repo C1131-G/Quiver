@@ -113,6 +113,9 @@ export const promptFor = ({
   if (status === "cancelled") {
     return "This session was cancelled.";
   }
+  if (status === "withdrawn") {
+    return "This athlete was withdrawn.";
+  }
   if (status !== "in_progress") {
     return "This session is submitted. Only an admin can change it now.";
   }

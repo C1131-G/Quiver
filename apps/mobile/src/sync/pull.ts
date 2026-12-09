@@ -14,7 +14,7 @@ import { planPull } from "./pull-plan";
 const SESSION_TREE = `
   athlete_id, category_id, completed_at, entry_mode, event_id, id, scorer_id,
   session_date, session_type, started_at, status, template_id, title,
-  trashed_at,
+  trashed_at, notes, withdrawn_reason,
   updated_at, venue,
   rounds (
     arrows_per_end, distance_id, id, planned_ends, round_no, session_id,

@@ -688,6 +688,7 @@ export type Database = {
           trashed_at: string | null;
           updated_at: string;
           venue: Database["public"]["Enums"]["venue"];
+          withdrawn_reason: string | null;
         };
         Insert: {
           athlete_id: string;
@@ -708,6 +709,7 @@ export type Database = {
           trashed_at?: string | null;
           updated_at?: string;
           venue: Database["public"]["Enums"]["venue"];
+          withdrawn_reason?: string | null;
         };
         Update: {
           athlete_id?: string;
@@ -728,6 +730,7 @@ export type Database = {
           trashed_at?: string | null;
           updated_at?: string;
           venue?: Database["public"]["Enums"]["venue"];
+          withdrawn_reason?: string | null;
         };
         Relationships: [
           {
@@ -1056,7 +1059,7 @@ export type Database = {
       app_role: "admin" | "scorer";
       arrow_order: "sorted" | "as_entered";
       gender: "male" | "female";
-      session_status: "in_progress" | "completed" | "cancelled";
+      session_status: "in_progress" | "completed" | "cancelled" | "withdrawn";
       session_type: "training" | "competition";
       submission_mode: "round_wise" | "session_wise" | "coach_chooses";
       venue: "indoor" | "outdoor";
@@ -1193,7 +1196,7 @@ export const Constants = {
       app_role: ["admin", "scorer"],
       arrow_order: ["sorted", "as_entered"],
       gender: ["male", "female"],
-      session_status: ["in_progress", "completed", "cancelled"],
+      session_status: ["in_progress", "completed", "cancelled", "withdrawn"],
       session_type: ["training", "competition"],
       submission_mode: ["round_wise", "session_wise", "coach_chooses"],
       venue: ["indoor", "outdoor"],

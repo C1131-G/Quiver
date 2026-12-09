@@ -55,7 +55,12 @@ export type Session = Pick<
 > &
   // Added once phones already held sessions, so older rows lack it. Stored
   // rows are kept rather than rebuilt: a schema bump would clear them.
-  Partial<Pick<Row<"sessions">, "entry_mode" | "template_id" | "trashed_at">>;
+  Partial<
+    Pick<
+      Row<"sessions">,
+      "entry_mode" | "notes" | "template_id" | "trashed_at" | "withdrawn_reason"
+    >
+  >;
 
 type TemplateRound = Row<"session_template_rounds">;
 
