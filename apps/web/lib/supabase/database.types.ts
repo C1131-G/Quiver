@@ -282,18 +282,21 @@ export type Database = {
           end_no: number;
           id: string;
           round_id: string;
+          submitted_at: string | null;
         };
         Insert: {
           created_at?: string;
           end_no: number;
           id?: string;
           round_id: string;
+          submitted_at?: string | null;
         };
         Update: {
           created_at?: string;
           end_no?: number;
           id?: string;
           round_id?: string;
+          submitted_at?: string | null;
         };
         Relationships: [
           {
@@ -671,6 +674,7 @@ export type Database = {
           category_id: number;
           completed_at: string | null;
           created_at: string;
+          entry_mode: string | null;
           event_id: number;
           id: string;
           notes: string | null;
@@ -690,6 +694,7 @@ export type Database = {
           category_id: number;
           completed_at?: string | null;
           created_at?: string;
+          entry_mode?: string | null;
           event_id: number;
           id?: string;
           notes?: string | null;
@@ -709,6 +714,7 @@ export type Database = {
           category_id?: number;
           completed_at?: string | null;
           created_at?: string;
+          entry_mode?: string | null;
           event_id?: number;
           id?: string;
           notes?: string | null;

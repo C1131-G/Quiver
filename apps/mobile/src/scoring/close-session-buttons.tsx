@@ -1,4 +1,5 @@
 import { eq, useLiveQuery } from "@tanstack/react-db";
+import type { EntryMode } from "@workspace/shared/submission";
 import { Ellipsis } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, View } from "react-native";
@@ -10,6 +11,7 @@ import { Text } from "@/components/ui/text";
 import { useScorerDb } from "@/db/scorer-db-context";
 
 import { abandonSession, submitSession } from "./close-session";
+import { sessionCanBeSubmitted } from "./entry-gate";
 import type { RoundCard } from "./use-scorecard";
 import { arrowProgress } from "./use-scorecard";
 
@@ -39,23 +41,39 @@ const useCanDiscard = (sessionId: string) => {
   return queued !== undefined && sent === undefined;
 };
 
-const submitWarning = (cards: readonly RoundCard[]) => {
-  const { planned, shot } = arrowProgress(cards);
-  const locked = "After submitting, its scores can't be changed on this phone.";
-  if (shot < planned) {
+const submitWarning = {
+  message:
+    "After submitting, its scores can't be changed on this phone. An admin can still correct them in SSAIT_Scorekeeper.",
+  title: "Submit this session?",
+};
+
+/** Why the session cannot be submitted yet, or nothing when it can. */
+const submitBlock = (
+  cards: readonly RoundCard[],
+  mode: EntryMode | undefined
+) => {
+  if (mode === undefined) {
     return {
-      message: `Only ${shot} of ${planned} arrows are scored. ${locked}`,
-      title: "Submit with arrows missing?",
+      message: "Choose how to enter scores first.",
+      title: "Can't submit yet",
     };
   }
+  if (sessionCanBeSubmitted(mode, cards)) {
+    return;
+  }
+  const { planned, shot } = arrowProgress(cards);
   return {
-    message: `${locked} An admin can still correct them in SSAIT_Scorekeeper.`,
-    title: "Submit this session?",
+    message:
+      shot < planned
+        ? `${planned - shot} arrows are still missing. Enter them to submit.`
+        : "Submit every round first.",
+    title: "Can't submit yet",
   };
 };
 
 export interface CloseSessionProps {
   cards: readonly RoundCard[];
+  mode: EntryMode | undefined;
   onDiscarded: () => void;
   sendBlocked: boolean;
   sessionId: string;
@@ -71,6 +89,7 @@ const BLOCKED_MESSAGE =
  */
 const useCloseSession = ({
   cards,
+  mode,
   onDiscarded,
   sendBlocked,
   sessionId,
@@ -107,8 +126,12 @@ const useCloseSession = ({
   };
 
   const confirmSubmit = () => {
-    const { message, title } = submitWarning(cards);
-    Alert.alert(title, message, [
+    const blocked = submitBlock(cards, mode);
+    if (blocked) {
+      Alert.alert(blocked.title, blocked.message);
+      return;
+    }
+    Alert.alert(submitWarning.title, submitWarning.message, [
       { style: "cancel", text: "Keep scoring" },
       { onPress: submit, text: "Submit" },
     ]);

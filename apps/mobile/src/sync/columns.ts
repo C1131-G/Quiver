@@ -28,6 +28,7 @@ export const columnsOf = {
     end_no: row.end_no,
     id: row.id,
     round_id: row.round_id,
+    submitted_at: row.submitted_at ?? null,
   }),
   rounds: (row: Round): Round => ({
     arrows_per_end: row.arrows_per_end,
@@ -42,6 +43,7 @@ export const columnsOf = {
     athlete_id: row.athlete_id,
     category_id: row.category_id,
     completed_at: row.completed_at,
+    entry_mode: row.entry_mode ?? null,
     event_id: row.event_id,
     id: row.id,
     scorer_id: row.scorer_id,

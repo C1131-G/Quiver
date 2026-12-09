@@ -55,7 +55,7 @@ export type Session = Pick<
 > &
   // Added once phones already held sessions, so older rows lack it. Stored
   // rows are kept rather than rebuilt: a schema bump would clear them.
-  Partial<Pick<Row<"sessions">, "template_id" | "trashed_at">>;
+  Partial<Pick<Row<"sessions">, "entry_mode" | "template_id" | "trashed_at">>;
 
 type TemplateRound = Row<"session_template_rounds">;
 
@@ -100,7 +100,10 @@ export type Round = Pick<
   | "target_face_id"
 >;
 
-export type End = Pick<Row<"ends">, "end_no" | "id" | "round_id">;
+// submitted_at arrived with round-wise entry; older stored ends lack it.
+export type End = Pick<Row<"ends">, "end_no" | "id" | "round_id"> & {
+  submitted_at?: string | null | undefined;
+};
 
 export type Arrow = Pick<
   Row<"arrows">,

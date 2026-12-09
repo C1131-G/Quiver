@@ -122,7 +122,7 @@ export interface EndRef {
  * writes included. Reading here rather than from the last render means two
  * quick taps can never give two arrows the same number.
  */
-const readEnd = (db: ScorerDb, { endNo, roundId }: EndRef) => {
+export const readEnd = (db: ScorerDb, { endNo, roundId }: EndRef) => {
   const end = [...db.ends.values()].find(
     (row) => row.round_id === roundId && row.end_no === endNo
   );
