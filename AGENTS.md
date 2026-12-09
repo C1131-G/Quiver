@@ -49,7 +49,7 @@ Load the skill before writing the code, not after. Two or more rows can apply at
 - **SSAIT_Scorekeeper** is used by admins through `apps/web` inside `apps/desktop`.
 - **SSAIT_Scorekeeper** is used by scorers through `apps/mobile`.
 
-Use these names in every UI string, window title, installer, and doc. Don't write "the mobile app" or "the desktop app" in user-facing text.
+Use these names in every UI string, window title, installer, and doc. User-facing wording follows `docs/adr/0001-coach-spec-terminology.md` (the `scorer` role is shown as "Coach"; constants in `packages/shared/src/terms.ts`). Don't write "the mobile app" or "the desktop app" in user-facing text.
 
 <important if="you are changing data ownership, feature placement, dialog snapshots, roles, or paging">
 

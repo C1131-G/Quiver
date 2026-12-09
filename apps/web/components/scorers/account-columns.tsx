@@ -1,6 +1,7 @@
 "use client";
 
 import { DotsThreeIcon } from "@phosphor-icons/react";
+import { COACH_LABEL } from "@workspace/shared/terms";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -37,7 +38,7 @@ export const buildAccountColumns = (
     column.accessor("role", {
       cell: (cell) => (
         <Badge variant={cell.getValue() === "admin" ? "default" : "secondary"}>
-          {cell.getValue() === "admin" ? "Admin" : "Scorer"}
+          {cell.getValue() === "admin" ? "Admin" : COACH_LABEL}
         </Badge>
       ),
       header: "Role",

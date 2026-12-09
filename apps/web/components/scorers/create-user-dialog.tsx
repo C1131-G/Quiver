@@ -31,7 +31,7 @@ import { readText, useAccountForm } from "./use-account-form";
 import type { AppRole } from "./use-scorers";
 
 const ROLE_ITEMS: { label: string; value: AppRole }[] = [
-  { label: "Scorer (SSAIT_Scorekeeper)", value: "scorer" },
+  { label: "Coach (SSAIT_Scorekeeper)", value: "scorer" },
   { label: "Admin (SSAIT_Scorekeeper)", value: "admin" },
 ];
 
@@ -76,9 +76,9 @@ const CreateUserForm = ({ onSaved }: { onSaved: () => void }) => {
   return (
     <form className="flex flex-col gap-6" onSubmit={onSubmit} ref={formRef}>
       <DialogHeader>
-        <DialogTitle>Add scorer</DialogTitle>
+        <DialogTitle>Add coach</DialogTitle>
         <DialogDescription>
-          Scorers sign in on SSAIT_Scorekeeper only. Share the login ID and
+          Coaches sign in on SSAIT_Scorekeeper only. Share the login ID and
           password with them directly.
         </DialogDescription>
       </DialogHeader>

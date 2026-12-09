@@ -39,7 +39,7 @@ const items: NavigationItem[] = [
   { href: "/sessions", icon: ClipboardTextIcon, label: "Sessions" },
   { href: "/schedule", icon: CalendarDotsIcon, label: "Schedule" },
   { href: "/athletes", icon: UsersThreeIcon, label: "Athletes" },
-  { href: "/scorers", icon: UserGearIcon, label: "Scorers" },
+  { href: "/scorers", icon: UserGearIcon, label: "Coaches" },
   { href: "/trash", icon: TrashIcon, label: "Trash" },
   { href: "/settings", icon: GearIcon, label: "Settings" },
 ];

@@ -42,7 +42,7 @@ import { useAccounts } from "./use-scorers";
 // Scorers first: that is what this page is for. Admin accounts are one
 // filter away, since admins are provisioned here too.
 const ROLE_FILTERS = [
-  { label: "Scorers", value: "scorer" },
+  { label: "Coaches", value: "scorer" },
   { label: "Admins", value: "admin" },
   { label: "All accounts", value: "all" },
 ];
@@ -76,12 +76,12 @@ const UsersEmpty = ({ filtered }: { filtered: boolean }) => (
         <UsersIcon aria-hidden="true" />
       </EmptyMedia>
       <EmptyTitle>
-        {filtered ? "No matching accounts" : "No scorers yet"}
+        {filtered ? "No matching accounts" : "No coaches yet"}
       </EmptyTitle>
       <EmptyDescription>
         {filtered
           ? "Try a different search or clear the filters."
-          : "Add a scorer so they can sign in on SSAIT_Scorekeeper."}
+          : "Add a coach so they can sign in on SSAIT_Scorekeeper."}
       </EmptyDescription>
     </EmptyHeader>
   </Empty>
@@ -132,8 +132,8 @@ export const ScorersPage = () => {
             Add scorer
           </Button>
         }
-        description="Scorers sign in on SSAIT_Scorekeeper to record scores. Switch the filter to Admins to manage SSAIT_Scorekeeper admin accounts."
-        title="Scorers"
+        description="Coaches sign in on SSAIT_Scorekeeper to record scores. Switch the filter to Admins to manage SSAIT_Scorekeeper admin accounts."
+        title="Coaches"
       />
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -142,7 +142,7 @@ export const ScorersPage = () => {
             <MagnifyingGlassIcon aria-hidden="true" />
           </InputGroupAddon>
           <InputGroupInput
-            aria-label="Search scorers"
+            aria-label="Search coaches"
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search name or login ID"
             value={search}
@@ -201,7 +201,7 @@ export const ScorersPage = () => {
           empty={<UsersEmpty filtered={filtered} />}
           getRowId={(user) => user.id}
           initialSorting={[{ desc: false, id: "full_name" }]}
-          label="Scorers"
+          label="Coaches"
         />
       ) : null}
 
