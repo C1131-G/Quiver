@@ -1,4 +1,5 @@
 import { useLiveQuery } from "@tanstack/react-db";
+import { withWeekday } from "@workspace/shared/weekday";
 import { router } from "expo-router";
 import { View } from "react-native";
 
@@ -12,6 +13,7 @@ import { today } from "@/lib/today";
 import type { TemplateCard } from "./scheduled-sessions";
 import {
   groupTemplates,
+  distanceLabel,
   roundsLabel,
   STATUS_LABELS,
   timeLabel,
@@ -31,9 +33,15 @@ const GROUPS = [
 const athleteCount = (count: number) =>
   count === 1 ? "1 athlete" : `${count} athletes`;
 
-const SessionCard = ({ card }: { card: TemplateCard }) => {
+const SessionCard = ({
+  card,
+  distances,
+}: {
+  card: TemplateCard;
+  distances: readonly { id: number; meters: number }[];
+}) => {
   const { status, template } = card;
-  const when = [template.session_date, timeLabel(template)]
+  const when = [withWeekday(template.session_date), timeLabel(template)]
     .filter(Boolean)
     .join(" · ");
   return (
@@ -61,9 +69,12 @@ const SessionCard = ({ card }: { card: TemplateCard }) => {
         <Text numberOfLines={1} variant="muted">
           {[
             SESSION_TYPE_LABELS[template.session_type],
+            distanceLabel(template, distances),
             roundsLabel(template),
             athleteCount(template.athlete_ids.length),
-          ].join(" · ")}
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </Text>
       </View>
     </ListRow>
@@ -80,6 +91,10 @@ export const ScheduledList = () => {
   const { data: sessions } = useLiveQuery({
     query: (query) => query.from({ session: db.sessions }),
     queryKey: ["sessions", "by-template"],
+  });
+  const { data: distances } = useLiveQuery({
+    query: (query) => query.from({ distance: db.distances }),
+    queryKey: ["lookups", "distances"],
   });
 
   if (templates.length === 0) {
@@ -101,7 +116,11 @@ export const ScheduledList = () => {
               {label}
             </Text>
             {groups[key].map((card) => (
-              <SessionCard card={card} key={card.template.id} />
+              <SessionCard
+                card={card}
+                distances={distances}
+                key={card.template.id}
+              />
             ))}
           </View>
         )

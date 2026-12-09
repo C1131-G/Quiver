@@ -17,7 +17,7 @@ import {
   SESSION_TYPE_LABELS,
   VENUE_LABELS,
 } from "@/components/sessions/session-labels";
-import { formatDate } from "@/lib/format";
+import { formatDayDate } from "@/lib/format";
 
 import type { TemplateRow } from "./use-templates";
 import { startedAthletes } from "./use-templates";
@@ -50,7 +50,7 @@ export const buildTemplateColumns = (
   column.columns([
     column.accessor("session_date", {
       cell: (cell) => (
-        <span className="tabular-nums">{formatDate(cell.getValue())}</span>
+        <span className="tabular-nums">{formatDayDate(cell.getValue())}</span>
       ),
       header: "Date",
       sortFn: "text",
