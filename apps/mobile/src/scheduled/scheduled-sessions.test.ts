@@ -4,7 +4,14 @@ import { expect, test } from "bun:test";
 
 import type { Athlete, SessionTemplate } from "@/db/rows";
 
-import { sessionsFromTemplate, startedAthletes } from "./scheduled-sessions";
+import {
+  groupTemplates,
+  roundsLabel,
+  sessionsFromTemplate,
+  startedAthletes,
+  templateStatus,
+  timeLabel,
+} from "./scheduled-sessions";
 
 const template: SessionTemplate = {
   athlete_ids: ["a1", "a2"],
@@ -74,4 +81,65 @@ test("a cancelled session lets the athlete start the plan again", () => {
     "t1"
   );
   expect([...started]).toEqual(["a1"]);
+});
+
+const planned = (overrides: Partial<SessionTemplate>): SessionTemplate => ({
+  ...template,
+  ...overrides,
+});
+
+test("a card shows rounds by arrows and the time of day", () => {
+  expect(roundsLabel(template)).toBe("6 × 6 + 10 × 3");
+  expect(
+    timeLabel(planned({ start_time: "07:30:00", time_of_day: "FN" }))
+  ).toBe("07:30 FN");
+  expect(timeLabel(template)).toBe("");
+});
+
+const status = (sessions: { athlete_id: string; status: string }[]) =>
+  templateStatus(template, sessions);
+
+test("a plan's status follows its athletes' sessions", () => {
+  expect(status([])).toBe("not_started");
+  expect(status([{ athlete_id: "a1", status: "in_progress" }])).toBe(
+    "in_progress"
+  );
+  expect(status([{ athlete_id: "a1", status: "completed" }])).toBe(
+    "in_progress"
+  );
+  expect(
+    status([
+      { athlete_id: "a1", status: "completed" },
+      { athlete_id: "a2", status: "withdrawn" },
+    ])
+  ).toBe("submitted");
+  expect(
+    status([
+      { athlete_id: "a1", status: "cancelled" },
+      { athlete_id: "a2", status: "cancelled" },
+    ])
+  ).toBe("not_started");
+});
+
+test("plans group into today, upcoming and completed", () => {
+  const today = planned({ id: "today", session_date: "2026-12-09" });
+  const later = planned({ id: "later", session_date: "2026-12-12" });
+  const overdue = planned({ id: "overdue", session_date: "2026-12-01" });
+  const done = planned({ id: "done", session_date: "2026-12-01" });
+  const sessions = [
+    { athlete_id: "a1", status: "completed", template_id: "done" },
+    { athlete_id: "a2", status: "completed", template_id: "done" },
+  ];
+  const groups = groupTemplates(
+    [later, done, overdue, today],
+    sessions,
+    "2026-12-09"
+  );
+  expect(groups.today.map((row) => row.template.id)).toEqual([
+    "overdue",
+    "today",
+  ]);
+  expect(groups.upcoming.map((row) => row.template.id)).toEqual(["later"]);
+  expect(groups.completed.map((row) => row.template.id)).toEqual(["done"]);
+  expect(groups.completed[0]?.status).toBe("submitted");
 });

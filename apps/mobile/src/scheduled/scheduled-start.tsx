@@ -18,7 +18,11 @@ import { cn } from "@/lib/utils";
 import { startSessions } from "@/scoring/actions";
 import { openScoring } from "@/scoring/active-session";
 
-import { sessionsFromTemplate, startedAthletes } from "./scheduled-sessions";
+import {
+  sessionsFromTemplate,
+  startedAthletes,
+  timeLabel,
+} from "./scheduled-sessions";
 
 const describeRound = (
   round: SessionTemplate["rounds"][number],
@@ -38,11 +42,13 @@ const AthleteRow = memo(
     athlete,
     checked,
     onToggle,
+    position,
     started,
   }: {
     athlete: Athlete;
     checked: boolean;
     onToggle: (athleteId: string) => void;
+    position: string | undefined;
     started: boolean;
   }) {
     const handleToggle = useCallback(
@@ -91,7 +97,11 @@ const AthleteRow = memo(
           <Text numberOfLines={1} variant="large">
             {athlete.full_name}
           </Text>
-          <Text variant="muted">{athlete.id_no}</Text>
+          <Text variant="muted">
+            {[position ? `Target ${position}` : "", athlete.id_no]
+              .filter(Boolean)
+              .join(" · ")}
+          </Text>
         </View>
         {started ? (
           <Badge variant="outline">
@@ -183,10 +193,11 @@ const StartForm = ({ template }: { template: SessionTemplate }) => {
         athlete={item}
         checked={chosen.has(item.id)}
         onToggle={toggle}
+        position={template.athlete_positions?.[item.id]}
         started={started.has(item.id)}
       />
     ),
-    [chosen, started, toggle]
+    [chosen, started, template.athlete_positions, toggle]
   );
 
   return (
@@ -232,7 +243,10 @@ const StartForm = ({ template }: { template: SessionTemplate }) => {
             <View className="border-border gap-1 border-b p-4">
               <Text variant="h4">{template.title}</Text>
               <Text variant="muted">
-                {template.session_date} ·{" "}
+                {[template.session_date, timeLabel(template)]
+                  .filter(Boolean)
+                  .join(" ")}{" "}
+                ·{" "}
                 {template.session_type === "competition"
                   ? "Competition"
                   : "Training"}{" "}

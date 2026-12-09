@@ -2,7 +2,7 @@ import type { Collection } from "@tanstack/react-db";
 import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/lib/supabase";
-import { today } from "@/lib/today";
+import { lookbackStart } from "@/lib/today";
 
 import type { SessionTemplate } from "./rows";
 import type { ScorerDb } from "./scorer-db";
@@ -15,8 +15,9 @@ const ATHLETE_COLUMNS =
 
 const TEMPLATE_COLUMNS = `
   id, session_date, session_type, title, venue,
+  start_time, time_of_day, submission_mode, arrow_order,
   rounds:session_template_rounds(round_no, arrows_per_end, distance_id, planned_ends, target_face_id),
-  athletes:session_template_athletes(athlete_id)
+  athletes:session_template_athletes(athlete_id, target_position)
 `;
 
 /** Every column the server sent has the value already stored. */
@@ -90,12 +91,20 @@ const toTemplate = ({
   rounds,
   ...template
 }: {
-  athletes: { athlete_id: string }[];
+  athletes: { athlete_id: string; target_position: string | null }[];
   rounds: SessionTemplate["rounds"];
-} & Omit<SessionTemplate, "athlete_ids" | "rounds">): SessionTemplate => ({
+} & Omit<
+  SessionTemplate,
+  "athlete_ids" | "athlete_positions" | "rounds"
+>): SessionTemplate => ({
   ...template,
   // oxlint-disable-next-line unicorn/no-array-sort -- toSorted() is unimplemented on the Hermes engine SSAIT_Scorekeeper runs on
   athlete_ids: athletes.map((row) => row.athlete_id).sort(),
+  athlete_positions: Object.fromEntries(
+    athletes.flatMap((row) =>
+      row.target_position ? [[row.athlete_id, row.target_position]] : []
+    )
+  ),
   rounds: [...rounds]
     // oxlint-disable-next-line unicorn/no-array-sort -- toSorted() is unimplemented on the Hermes engine SSAIT_Scorekeeper runs on
     .sort((roundA, roundB) => roundA.round_no - roundB.round_no),
@@ -125,7 +134,7 @@ const refreshReference = async (db: ScorerDb) => {
       supabase
         .from("session_templates")
         .select(TEMPLATE_COLUMNS)
-        .gte("session_date", today())
+        .gte("session_date", lookbackStart())
         .order("session_date"),
     ]);
 

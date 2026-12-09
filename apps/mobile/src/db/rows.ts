@@ -67,17 +67,27 @@ type TemplateRound = Row<"session_template_rounds">;
 export type SessionTemplate = Pick<
   Row<"session_templates">,
   "id" | "session_date" | "session_type" | "title" | "venue"
-> & {
-  athlete_ids: string[];
-  rounds: Pick<
-    TemplateRound,
-    | "arrows_per_end"
-    | "distance_id"
-    | "planned_ends"
-    | "round_no"
-    | "target_face_id"
-  >[];
-};
+> &
+  // Added with coach assignment; rows stored earlier lack them until the
+  // next refresh rewrites the scheduled sessions.
+  Partial<
+    Pick<
+      Row<"session_templates">,
+      "arrow_order" | "start_time" | "submission_mode" | "time_of_day"
+    >
+  > & {
+    athlete_ids: string[];
+    /** Target position (for example "5A") by athlete id. */
+    athlete_positions?: Record<string, string>;
+    rounds: Pick<
+      TemplateRound,
+      | "arrows_per_end"
+      | "distance_id"
+      | "planned_ends"
+      | "round_no"
+      | "target_face_id"
+    >[];
+  };
 
 export type Round = Pick<
   Row<"rounds">,
