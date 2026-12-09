@@ -117,7 +117,7 @@ const AthleteForm = ({
   onSaved: () => void;
 }) => {
   const mutation = useSaveAthlete();
-  const editing = athlete !== null;
+  const editing = athlete !== undefined;
 
   const [state, saveAction, isPending] = useActionState(
     async (_previous: SaveState, form: FormData): Promise<SaveState> => {
