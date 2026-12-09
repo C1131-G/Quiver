@@ -118,6 +118,11 @@ export type Arrow = Pick<
   // Old local rows have no mark fields; keep them readable without clearing
   // the scorer's SQLite file when this metadata is introduced.
   arrow_diameter_mm?: number | null | undefined;
+  // Who entered it and how, for conflicts between phones (spec §11). The
+  // server stamps the coach; the phone says which device, mode and when.
+  device_id?: string | null | undefined;
+  entered_at?: string | null | undefined;
+  entry_mode?: string | null | undefined;
   target_layout_version?: number | undefined;
   target_x?: number | null | undefined;
   target_y?: number | null | undefined;

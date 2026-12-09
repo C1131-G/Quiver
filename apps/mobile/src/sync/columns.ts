@@ -16,7 +16,10 @@ export const columnsOf = {
   arrows: (row: Arrow): Arrow => ({
     arrow_diameter_mm: row.arrow_diameter_mm ?? null,
     arrow_no: row.arrow_no,
+    device_id: row.device_id ?? null,
     end_id: row.end_id,
+    entered_at: row.entered_at ?? null,
+    entry_mode: row.entry_mode ?? null,
     id: row.id,
     target_layout_version: row.target_layout_version ?? 1,
     target_x: row.target_x ?? null,

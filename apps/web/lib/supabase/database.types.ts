@@ -137,7 +137,11 @@ export type Database = {
           arrow_diameter_mm: number | null;
           arrow_no: number;
           created_at: string;
+          device_id: string | null;
           end_id: string;
+          entered_at: string | null;
+          entered_by: string | null;
+          entry_mode: string | null;
           id: string;
           is_ten_plus_x: boolean | null;
           is_x: boolean | null;
@@ -152,7 +156,11 @@ export type Database = {
           arrow_diameter_mm?: number | null;
           arrow_no: number;
           created_at?: string;
+          device_id?: string | null;
           end_id: string;
+          entered_at?: string | null;
+          entered_by?: string | null;
+          entry_mode?: string | null;
           id?: string;
           is_ten_plus_x?: never;
           is_x?: never;
@@ -167,7 +175,11 @@ export type Database = {
           arrow_diameter_mm?: number | null;
           arrow_no?: number;
           created_at?: string;
+          device_id?: string | null;
           end_id?: string;
+          entered_at?: string | null;
+          entered_by?: string | null;
+          entry_mode?: string | null;
           id?: string;
           is_ten_plus_x?: never;
           is_x?: never;
@@ -184,6 +196,13 @@ export type Database = {
             columns: ["end_id"];
             isOneToOne: false;
             referencedRelation: "ends";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "arrows_entered_by_fkey";
+            columns: ["entered_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -985,6 +1004,88 @@ export type Database = {
           },
         ];
       };
+      sync_conflicts: {
+        Row: {
+          arrow_id: string | null;
+          detected_at: string;
+          dropped_device: string | null;
+          dropped_value: string;
+          id: number;
+          kept_device: string | null;
+          kept_value: string;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          session_id: string | null;
+        };
+        Insert: {
+          arrow_id?: string | null;
+          detected_at?: string;
+          dropped_device?: string | null;
+          dropped_value: string;
+          id?: never;
+          kept_device?: string | null;
+          kept_value: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          session_id?: string | null;
+        };
+        Update: {
+          arrow_id?: string | null;
+          detected_at?: string;
+          dropped_device?: string | null;
+          dropped_value?: string;
+          id?: never;
+          kept_device?: string | null;
+          kept_value?: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          session_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sync_conflicts_arrow_id_fkey";
+            columns: ["arrow_id"];
+            isOneToOne: false;
+            referencedRelation: "arrow_details";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sync_conflicts_arrow_id_fkey";
+            columns: ["arrow_id"];
+            isOneToOne: false;
+            referencedRelation: "arrows";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sync_conflicts_resolved_by_fkey";
+            columns: ["resolved_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sync_conflicts_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "arrow_details";
+            referencedColumns: ["session_id"];
+          },
+          {
+            foreignKeyName: "sync_conflicts_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "session_summaries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sync_conflicts_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       target_faces: {
         Row: {
           diameter_cm: number;
@@ -1268,6 +1369,7 @@ export type Database = {
         Returns: undefined;
       };
       resolve_password_reset: { Args: { p_id: string }; Returns: undefined };
+      resolve_sync_conflict: { Args: { p_id: number }; Returns: undefined };
       save_session_template: {
         Args: {
           p_athlete_ids: string[];

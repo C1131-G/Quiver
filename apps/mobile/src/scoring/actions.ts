@@ -7,6 +7,7 @@ import type { ScorerDb } from "@/db/scorer-db";
 import { queueForServer } from "@/sync/outbox";
 
 import { latestArrow } from "./latest-arrow";
+import { stampForRound } from "./stamp-for-round";
 import type { TargetImpact } from "./target-geometry";
 
 /**
@@ -153,12 +154,14 @@ export const scoreArrow = async (
     return false;
   }
   const endId = end?.id ?? randomUUID();
+  const stamp = await stampForRound(db, ref.roundId);
   await writeLocally(db, () => {
     if (!end) {
       db.ends.insert({ end_no: ref.endNo, id: endId, round_id: ref.roundId });
     }
     db.arrows.insert({
       arrow_diameter_mm: impact?.diameterMm ?? null,
+      ...stamp,
       arrow_no: arrowNo,
       end_id: endId,
       id: randomUUID(),
@@ -180,11 +183,19 @@ export const moveArrow = async (
   value: string,
   impact: TargetImpact
 ) => {
-  if (!db.arrows.has(arrowId)) {
+  const existing = db.arrows.get(arrowId);
+  if (!existing) {
     return false;
   }
+  const round = db.ends.get(existing.end_id)?.round_id;
+  const stamp = round ? await stampForRound(db, round) : undefined;
   await writeLocally(db, () => {
     db.arrows.update(arrowId, (draft) => {
+      if (stamp) {
+        draft.device_id = stamp.device_id;
+        draft.entered_at = stamp.entered_at;
+        draft.entry_mode = stamp.entry_mode;
+      }
       draft.arrow_diameter_mm = impact.diameterMm;
       draft.target_layout_version = 2;
       draft.target_x = impact.x;
