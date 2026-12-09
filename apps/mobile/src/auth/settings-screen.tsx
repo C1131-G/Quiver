@@ -1,4 +1,5 @@
 import { useSelector } from "@tanstack/react-store";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
 
@@ -56,6 +57,12 @@ export const SettingsScreen = () => {
             ))}
           </View>
         </View>
+        <Button
+          onPress={() => router.push("/change-password")}
+          variant="outline"
+        >
+          <Text>Change password</Text>
+        </Button>
         <View className="gap-2">
           {confirming && warning ? (
             <Text role="alert" variant="error">

@@ -100,6 +100,10 @@ const RootLayout = () => {
                       options={{ headerShown: true, title: "Settings" }}
                     />
                     <Stack.Screen
+                      name="change-password"
+                      options={{ headerShown: true, title: "Change password" }}
+                    />
+                    <Stack.Screen
                       name="rankings"
                       options={{ headerShown: true, title: "Rankings" }}
                     />

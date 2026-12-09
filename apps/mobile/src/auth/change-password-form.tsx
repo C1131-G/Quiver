@@ -10,10 +10,14 @@ import { Label } from "@/components/ui/label";
 import { Text } from "@/components/ui/text";
 import { supabase } from "@/lib/supabase";
 
+import { saveOfflineUnlock } from "./device-settings";
 import { mustChangePasswordKey } from "./use-must-change-password";
 
-/** First sign-in with a temporary password: choose your own (spec §3). */
-export const ChangePasswordForm = () => {
+/**
+ * Choose a new password: required at first sign-in with a temporary one, and
+ * available any time from Settings (coach spec §4.3).
+ */
+export const ChangePasswordForm = ({ onDone }: { onDone?: () => void }) => {
   const queryClient = useQueryClient();
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -39,8 +43,11 @@ export const ChangePasswordForm = () => {
       setError(updateError.message);
       return;
     }
+    // The offline unlock must match the new password.
+    await saveOfflineUnlock(password);
     // The database clears the flag when the password changes.
     await queryClient.invalidateQueries({ queryKey: mustChangePasswordKey });
+    onDone?.();
   };
 
   return (
