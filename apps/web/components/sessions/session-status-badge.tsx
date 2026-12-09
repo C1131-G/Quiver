@@ -13,5 +13,8 @@ export const SessionStatusBadge = ({ status }: { status: SessionStatus }) => {
   if (status === "cancelled") {
     return <Badge variant="secondary">Cancelled</Badge>;
   }
+  if (status === "withdrawn") {
+    return <Badge variant="secondary">Withdrawn</Badge>;
+  }
   return <Badge>In progress</Badge>;
 };

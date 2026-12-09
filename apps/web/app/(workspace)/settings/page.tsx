@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { BackupPanel } from "@/components/settings/backup-panel";
 import { UpdatePanel } from "@/components/settings/update-panel";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
@@ -19,6 +20,7 @@ const SettingsPage = () => (
       <h2 className="text-xl font-semibold">Appearance</h2>
       <ThemeSwitcher />
     </div>
+    <BackupPanel />
     <UpdatePanel />
   </div>
 );

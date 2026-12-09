@@ -4,8 +4,11 @@ import {
   CalendarDotsIcon,
   ChartLineIcon,
   ClipboardTextIcon,
+  ClockCounterClockwiseIcon,
   GaugeIcon,
   GearIcon,
+  NotePencilIcon,
+  PencilSimpleLineIcon,
   UserGearIcon,
   UsersThreeIcon,
   TrashIcon,
@@ -27,6 +30,9 @@ interface NavigationItem {
     | "/schedule"
     | "/athletes"
     | "/scorers"
+    | "/corrections"
+    | "/activity"
+    | "/notes"
     | "/settings"
     | "/trash";
   icon: PhosphorIcon;
@@ -39,7 +45,10 @@ const items: NavigationItem[] = [
   { href: "/sessions", icon: ClipboardTextIcon, label: "Sessions" },
   { href: "/schedule", icon: CalendarDotsIcon, label: "Schedule" },
   { href: "/athletes", icon: UsersThreeIcon, label: "Athletes" },
-  { href: "/scorers", icon: UserGearIcon, label: "Scorers" },
+  { href: "/scorers", icon: UserGearIcon, label: "Coaches" },
+  { href: "/corrections", icon: PencilSimpleLineIcon, label: "Corrections" },
+  { href: "/notes", icon: NotePencilIcon, label: "Coach notes" },
+  { href: "/activity", icon: ClockCounterClockwiseIcon, label: "Activity" },
   { href: "/trash", icon: TrashIcon, label: "Trash" },
   { href: "/settings", icon: GearIcon, label: "Settings" },
 ];

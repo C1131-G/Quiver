@@ -12,15 +12,16 @@ import type { PullChanges } from "./pull-plan";
 import { planPull } from "./pull-plan";
 
 const SESSION_TREE = `
-  athlete_id, category_id, completed_at, event_id, id, scorer_id,
+  athlete_id, category_id, completed_at, entry_mode, event_id, id, scorer_id,
   session_date, session_type, started_at, status, template_id, title,
-  trashed_at,
+  trashed_at, notes, withdrawn_reason,
   updated_at, venue,
   rounds (
     arrows_per_end, distance_id, id, planned_ends, round_no, session_id,
     target_face_id,
-    ends ( end_no, id, round_id, arrows (
-      arrow_diameter_mm, arrow_no, end_id, id, target_layout_version,
+    ends ( end_no, id, reopen_reason, round_id, submitted_at, arrows (
+      arrow_diameter_mm, arrow_no, device_id, end_id, entered_at, entry_mode,
+      id, target_layout_version,
       target_x, target_y, updated_at, value
     ) )
   )

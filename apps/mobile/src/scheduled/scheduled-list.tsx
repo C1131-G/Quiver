@@ -1,4 +1,4 @@
-import { gte, useLiveQuery } from "@tanstack/react-db";
+import { useLiveQuery } from "@tanstack/react-db";
 import { router } from "expo-router";
 import { View } from "react-native";
 
@@ -9,74 +9,103 @@ import { Text } from "@/components/ui/text";
 import { useScorerDb } from "@/db/scorer-db-context";
 import { today } from "@/lib/today";
 
+import type { TemplateCard } from "./scheduled-sessions";
+import {
+  groupTemplates,
+  roundsLabel,
+  STATUS_LABELS,
+  timeLabel,
+} from "./scheduled-sessions";
+
 const SESSION_TYPE_LABELS = {
   competition: "Competition",
   training: "Training",
 } as const;
 
+const GROUPS = [
+  { key: "today", label: "Today" },
+  { key: "upcoming", label: "Upcoming" },
+  { key: "completed", label: "Completed" },
+] as const;
+
 const athleteCount = (count: number) =>
   count === 1 ? "1 athlete" : `${count} athletes`;
 
-/** Sessions an admin planned for today or later, soonest first. */
+const SessionCard = ({ card }: { card: TemplateCard }) => {
+  const { status, template } = card;
+  const when = [template.session_date, timeLabel(template)]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <ListRow
+      aria-label={`${template.title}, ${when}, ${STATUS_LABELS[status]}`}
+      onPress={() =>
+        router.push({
+          params: { templateId: template.id },
+          pathname: "/scheduled/[templateId]",
+        })
+      }
+    >
+      <View className="flex-1 gap-1.5">
+        <View className="flex-row items-center justify-between gap-2">
+          <Text className="flex-1" numberOfLines={1} variant="large">
+            {template.title}
+          </Text>
+          <Badge variant={status === "in_progress" ? "default" : "secondary"}>
+            <Text>{STATUS_LABELS[status]}</Text>
+          </Badge>
+        </View>
+        <Text numberOfLines={1} variant="muted">
+          {when}
+        </Text>
+        <Text numberOfLines={1} variant="muted">
+          {[
+            SESSION_TYPE_LABELS[template.session_type],
+            roundsLabel(template),
+            athleteCount(template.athlete_ids.length),
+          ].join(" · ")}
+        </Text>
+      </View>
+    </ListRow>
+  );
+};
+
+/** The coach's sessions, grouped Today, Upcoming and Completed. */
 export const ScheduledList = () => {
   const { db } = useScorerDb();
-  const from = today();
   const { data: templates } = useLiveQuery({
-    query: (query) =>
-      query
-        .from({ template: db.sessionTemplates })
-        .where(({ template }) => gte(template.session_date, from))
-        .orderBy(({ template }) => template.session_date, "asc")
-        .orderBy(({ template }) => template.title, "asc"),
-    queryKey: ["session-templates", "upcoming", from],
+    query: (query) => query.from({ template: db.sessionTemplates }),
+    queryKey: ["session-templates", "all"],
+  });
+  const { data: sessions } = useLiveQuery({
+    query: (query) => query.from({ session: db.sessions }),
+    queryKey: ["sessions", "by-template"],
   });
 
   if (templates.length === 0) {
     return (
       <EmptyState>
-        Nothing scheduled. Ask an admin to schedule a session; it appears here.
+        Nothing assigned to you yet. Ask an admin to assign you a session; it
+        appears here.
       </EmptyState>
     );
   }
 
+  const groups = groupTemplates(templates, sessions, today());
   return (
-    <View className="gap-2">
-      <Text aria-level={2} role="heading" variant="section">
-        Scheduled
-      </Text>
-      {templates.map((template) => (
-        <ListRow
-          aria-label={`${template.title}, ${template.session_date}`}
-          key={template.id}
-          onPress={() =>
-            router.push({
-              params: { templateId: template.id },
-              pathname: "/scheduled/[templateId]",
-            })
-          }
-        >
-          <View className="flex-1 gap-1.5">
-            <View className="flex-row items-center justify-between gap-2">
-              <Text className="flex-1" numberOfLines={1} variant="large">
-                {template.title}
-              </Text>
-              <Badge variant="secondary">
-                <Text>
-                  {template.session_date === from
-                    ? "Today"
-                    : template.session_date}
-                </Text>
-              </Badge>
-            </View>
-            <Text numberOfLines={1} variant="muted">
-              {[
-                SESSION_TYPE_LABELS[template.session_type],
-                athleteCount(template.athlete_ids.length),
-              ].join(" · ")}
+    <View className="gap-4">
+      {GROUPS.map(({ key, label }) =>
+        groups[key].length === 0 ? null : (
+          <View className="gap-2" key={key}>
+            <Text aria-level={2} role="heading" variant="section">
+              {label}
             </Text>
+            {groups[key].map((card) => (
+              <SessionCard card={card} key={card.template.id} />
+            ))}
           </View>
-        </ListRow>
-      ))}
+        )
+      )}
     </View>
   );
 };

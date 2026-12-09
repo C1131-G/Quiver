@@ -1,3 +1,5 @@
+import { roundAverage } from "@workspace/shared/ranking";
+
 import type { Stat } from "@/components/stat-grid";
 import {
   formatAverage,
@@ -16,8 +18,10 @@ export const sessionTotals = (session: SessionDetail): Stat[] => {
   let tenPlusX = 0;
   let xCount = 0;
   let misses = 0;
+  let completedRounds = 0;
   for (const round of session.rounds) {
     for (const end of round.ends) {
+      completedRounds += end.arrows.length >= round.arrows_per_end ? 1 : 0;
       for (const arrow of end.arrows) {
         arrows += 1;
         points += arrow.points ?? 0;
@@ -38,6 +42,12 @@ export const sessionTotals = (session: SessionDetail): Stat[] => {
       value: `${tenPlusX} (${formatPercent(tenPlusX, arrows)})`,
     },
     { label: "X", value: `${xCount} (${formatPercent(xCount, arrows)})` },
+    {
+      label: "Round average",
+      value: formatAverage(
+        completedRounds ? roundAverage(points, completedRounds) : null
+      ),
+    },
     { label: "Misses", value: String(misses) },
   ];
 };

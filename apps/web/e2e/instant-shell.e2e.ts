@@ -75,7 +75,7 @@ test("scorers commits its static shell under the instant lock", async ({
     async () => {
       await page.goto("/scorers");
       await expect(
-        page.getByRole("heading", { name: "Scorers" })
+        page.getByRole("heading", { name: "Coaches" })
       ).toBeVisible();
     },
     { baseURL: "http://127.0.0.1:3210" }

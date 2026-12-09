@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { ConflictsPanel } from "@/components/conflicts/conflicts-panel";
 import { ExportButtonSkeleton } from "@/components/export/export-button";
 import { FilteredExportButton } from "@/components/export/filtered-export-button";
 import { PageHeader } from "@/components/page-header";
@@ -29,6 +30,9 @@ const Page = () => (
       description="Scores per athlete and round format. Select a name or a week to see its sessions."
       title="Performance"
     />
+    <SectionErrorBoundary title="Conflicts could not be shown">
+      <ConflictsPanel />
+    </SectionErrorBoundary>
     <SectionErrorBoundary title="Performance could not be shown">
       <Suspense fallback={<PerformancePageSkeleton />}>
         <PerformancePage />

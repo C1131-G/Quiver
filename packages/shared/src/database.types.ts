@@ -7,13 +7,46 @@ export type Json =
   | Json[];
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.17";
-  };
   public: {
     Tables: {
+      activity_log: {
+        Row: {
+          at: string;
+          detail: NonNullable<Json>;
+          device_id: string | null;
+          event: string;
+          id: number;
+          login_id: string | null;
+          user_id: string | null;
+        };
+        Insert: {
+          at?: string;
+          detail?: NonNullable<Json>;
+          device_id?: string | null;
+          event: string;
+          id?: never;
+          login_id?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          at?: string;
+          detail?: NonNullable<Json>;
+          device_id?: string | null;
+          event?: string;
+          id?: never;
+          login_id?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "activity_log_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       arrow_corrections: {
         Row: {
           arrow_id: string | null;
@@ -104,7 +137,11 @@ export type Database = {
           arrow_diameter_mm: number | null;
           arrow_no: number;
           created_at: string;
+          device_id: string | null;
           end_id: string;
+          entered_at: string | null;
+          entered_by: string | null;
+          entry_mode: string | null;
           id: string;
           is_ten_plus_x: boolean | null;
           is_x: boolean | null;
@@ -119,11 +156,15 @@ export type Database = {
           arrow_diameter_mm?: number | null;
           arrow_no: number;
           created_at?: string;
+          device_id?: string | null;
           end_id: string;
+          entered_at?: string | null;
+          entered_by?: string | null;
+          entry_mode?: string | null;
           id?: string;
-          is_ten_plus_x?: boolean | null;
-          is_x?: boolean | null;
-          points?: number | null;
+          is_ten_plus_x?: never;
+          is_x?: never;
+          points?: never;
           target_layout_version?: number;
           target_x?: number | null;
           target_y?: number | null;
@@ -134,11 +175,15 @@ export type Database = {
           arrow_diameter_mm?: number | null;
           arrow_no?: number;
           created_at?: string;
+          device_id?: string | null;
           end_id?: string;
+          entered_at?: string | null;
+          entered_by?: string | null;
+          entry_mode?: string | null;
           id?: string;
-          is_ten_plus_x?: boolean | null;
-          is_x?: boolean | null;
-          points?: number | null;
+          is_ten_plus_x?: never;
+          is_x?: never;
+          points?: never;
           target_layout_version?: number;
           target_x?: number | null;
           target_y?: number | null;
@@ -151,6 +196,13 @@ export type Database = {
             columns: ["end_id"];
             isOneToOne: false;
             referencedRelation: "ends";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "arrows_entered_by_fkey";
+            columns: ["entered_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -263,6 +315,98 @@ export type Database = {
         };
         Relationships: [];
       };
+      correction_requests: {
+        Row: {
+          arrow_id: string;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          id: string;
+          proposed_value: string;
+          reason: string;
+          requested_by: string;
+          session_id: string;
+          status: string;
+        };
+        Insert: {
+          arrow_id: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          id?: string;
+          proposed_value: string;
+          reason: string;
+          requested_by?: string;
+          session_id: string;
+          status?: string;
+        };
+        Update: {
+          arrow_id?: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          id?: string;
+          proposed_value?: string;
+          reason?: string;
+          requested_by?: string;
+          session_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "correction_requests_arrow_id_fkey";
+            columns: ["arrow_id"];
+            isOneToOne: false;
+            referencedRelation: "arrow_details";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "correction_requests_arrow_id_fkey";
+            columns: ["arrow_id"];
+            isOneToOne: false;
+            referencedRelation: "arrows";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "correction_requests_decided_by_fkey";
+            columns: ["decided_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "correction_requests_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "correction_requests_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "arrow_details";
+            referencedColumns: ["session_id"];
+          },
+          {
+            foreignKeyName: "correction_requests_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "session_summaries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "correction_requests_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       distances: {
         Row: {
           id: number;
@@ -286,19 +430,28 @@ export type Database = {
           created_at: string;
           end_no: number;
           id: string;
+          reopen_reason: string | null;
           round_id: string;
+          submitted_at: string | null;
+          was_submitted: boolean;
         };
         Insert: {
           created_at?: string;
           end_no: number;
           id?: string;
+          reopen_reason?: string | null;
           round_id: string;
+          submitted_at?: string | null;
+          was_submitted?: boolean;
         };
         Update: {
           created_at?: string;
           end_no?: number;
           id?: string;
+          reopen_reason?: string | null;
           round_id?: string;
+          submitted_at?: string | null;
+          was_submitted?: boolean;
         };
         Relationships: [
           {
@@ -331,35 +484,114 @@ export type Database = {
         };
         Relationships: [];
       };
+      login_attempts: {
+        Row: {
+          attempted_at: string;
+          device_id: string | null;
+          id: number;
+          kind: string;
+          login_id: string;
+        };
+        Insert: {
+          attempted_at?: string;
+          device_id?: string | null;
+          id?: never;
+          kind: string;
+          login_id: string;
+        };
+        Update: {
+          attempted_at?: string;
+          device_id?: string | null;
+          id?: never;
+          kind?: string;
+          login_id?: string;
+        };
+        Relationships: [];
+      };
+      password_reset_requests: {
+        Row: {
+          id: string;
+          login_id: string;
+          requested_at: string;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          status: string;
+        };
+        Insert: {
+          id?: string;
+          login_id: string;
+          requested_at?: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          status?: string;
+        };
+        Update: {
+          id?: string;
+          login_id?: string;
+          requested_at?: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "password_reset_requests_resolved_by_fkey";
+            columns: ["resolved_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
+          bow_discipline_id: number | null;
           created_at: string;
+          email: string | null;
           full_name: string;
           id: string;
           is_active: boolean;
           login_id: string;
+          must_change_password: boolean;
+          phone: string | null;
           role: Database["public"]["Enums"]["app_role"];
           updated_at: string;
         };
         Insert: {
+          bow_discipline_id?: number | null;
           created_at?: string;
+          email?: string | null;
           full_name: string;
           id: string;
           is_active?: boolean;
           login_id: string;
+          must_change_password?: boolean;
+          phone?: string | null;
           role: Database["public"]["Enums"]["app_role"];
           updated_at?: string;
         };
         Update: {
+          bow_discipline_id?: number | null;
           created_at?: string;
+          email?: string | null;
           full_name?: string;
           id?: string;
           is_active?: boolean;
           login_id?: string;
+          must_change_password?: boolean;
+          phone?: string | null;
           role?: Database["public"]["Enums"]["app_role"];
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "profiles_bow_discipline_id_fkey";
+            columns: ["bow_discipline_id"];
+            isOneToOne: false;
+            referencedRelation: "events";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       rounds: {
         Row: {
@@ -430,17 +662,79 @@ export type Database = {
           },
         ];
       };
+      session_status_changes: {
+        Row: {
+          changed_at: string;
+          changed_by: string | null;
+          id: string;
+          new_status: Database["public"]["Enums"]["session_status"];
+          old_status: Database["public"]["Enums"]["session_status"];
+          reason: string;
+          session_id: string;
+        };
+        Insert: {
+          changed_at?: string;
+          changed_by?: string | null;
+          id?: string;
+          new_status: Database["public"]["Enums"]["session_status"];
+          old_status: Database["public"]["Enums"]["session_status"];
+          reason: string;
+          session_id: string;
+        };
+        Update: {
+          changed_at?: string;
+          changed_by?: string | null;
+          id?: string;
+          new_status?: Database["public"]["Enums"]["session_status"];
+          old_status?: Database["public"]["Enums"]["session_status"];
+          reason?: string;
+          session_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "session_status_changes_changed_by_fkey";
+            columns: ["changed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "session_status_changes_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "arrow_details";
+            referencedColumns: ["session_id"];
+          },
+          {
+            foreignKeyName: "session_status_changes_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "session_summaries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "session_status_changes_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       session_template_athletes: {
         Row: {
           athlete_id: string;
+          target_position: string | null;
           template_id: string;
         };
         Insert: {
           athlete_id: string;
+          target_position?: string | null;
           template_id: string;
         };
         Update: {
           athlete_id?: string;
+          target_position?: string | null;
           template_id?: string;
         };
         Relationships: [
@@ -453,6 +747,36 @@ export type Database = {
           },
           {
             foreignKeyName: "session_template_athletes_template_id_fkey";
+            columns: ["template_id"];
+            isOneToOne: false;
+            referencedRelation: "session_templates";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      session_template_coaches: {
+        Row: {
+          coach_id: string;
+          template_id: string;
+        };
+        Insert: {
+          coach_id: string;
+          template_id: string;
+        };
+        Update: {
+          coach_id?: string;
+          template_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "session_template_coaches_coach_id_fkey";
+            columns: ["coach_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "session_template_coaches_template_id_fkey";
             columns: ["template_id"];
             isOneToOne: false;
             referencedRelation: "session_templates";
@@ -511,31 +835,52 @@ export type Database = {
       };
       session_templates: {
         Row: {
+          arrow_order: Database["public"]["Enums"]["arrow_order"];
           created_at: string;
           created_by: string | null;
+          event_id: number | null;
           id: string;
+          published_at: string | null;
+          session_count: number;
           session_date: string;
           session_type: Database["public"]["Enums"]["session_type"];
+          start_time: string | null;
+          submission_mode: Database["public"]["Enums"]["submission_mode"];
+          time_of_day: string | null;
           title: string;
           updated_at: string;
           venue: Database["public"]["Enums"]["venue"];
         };
         Insert: {
+          arrow_order?: Database["public"]["Enums"]["arrow_order"];
           created_at?: string;
           created_by?: string | null;
+          event_id?: number | null;
           id?: string;
+          published_at?: string | null;
+          session_count?: number;
           session_date: string;
           session_type: Database["public"]["Enums"]["session_type"];
+          start_time?: string | null;
+          submission_mode?: Database["public"]["Enums"]["submission_mode"];
+          time_of_day?: never;
           title: string;
           updated_at?: string;
           venue: Database["public"]["Enums"]["venue"];
         };
         Update: {
+          arrow_order?: Database["public"]["Enums"]["arrow_order"];
           created_at?: string;
           created_by?: string | null;
+          event_id?: number | null;
           id?: string;
+          published_at?: string | null;
+          session_count?: number;
           session_date?: string;
           session_type?: Database["public"]["Enums"]["session_type"];
+          start_time?: string | null;
+          submission_mode?: Database["public"]["Enums"]["submission_mode"];
+          time_of_day?: never;
           title?: string;
           updated_at?: string;
           venue?: Database["public"]["Enums"]["venue"];
@@ -548,6 +893,13 @@ export type Database = {
             referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "session_templates_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: false;
+            referencedRelation: "events";
+            referencedColumns: ["id"];
+          },
         ];
       };
       sessions: {
@@ -556,6 +908,7 @@ export type Database = {
           category_id: number;
           completed_at: string | null;
           created_at: string;
+          entry_mode: string | null;
           event_id: number;
           id: string;
           notes: string | null;
@@ -569,12 +922,14 @@ export type Database = {
           trashed_at: string | null;
           updated_at: string;
           venue: Database["public"]["Enums"]["venue"];
+          withdrawn_reason: string | null;
         };
         Insert: {
           athlete_id: string;
           category_id: number;
           completed_at?: string | null;
           created_at?: string;
+          entry_mode?: string | null;
           event_id: number;
           id?: string;
           notes?: string | null;
@@ -588,12 +943,14 @@ export type Database = {
           trashed_at?: string | null;
           updated_at?: string;
           venue: Database["public"]["Enums"]["venue"];
+          withdrawn_reason?: string | null;
         };
         Update: {
           athlete_id?: string;
           category_id?: number;
           completed_at?: string | null;
           created_at?: string;
+          entry_mode?: string | null;
           event_id?: number;
           id?: string;
           notes?: string | null;
@@ -607,6 +964,7 @@ export type Database = {
           trashed_at?: string | null;
           updated_at?: string;
           venue?: Database["public"]["Enums"]["venue"];
+          withdrawn_reason?: string | null;
         };
         Relationships: [
           {
@@ -642,6 +1000,88 @@ export type Database = {
             columns: ["template_id"];
             isOneToOne: false;
             referencedRelation: "session_templates";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      sync_conflicts: {
+        Row: {
+          arrow_id: string | null;
+          detected_at: string;
+          dropped_device: string | null;
+          dropped_value: string;
+          id: number;
+          kept_device: string | null;
+          kept_value: string;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          session_id: string | null;
+        };
+        Insert: {
+          arrow_id?: string | null;
+          detected_at?: string;
+          dropped_device?: string | null;
+          dropped_value: string;
+          id?: never;
+          kept_device?: string | null;
+          kept_value: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          session_id?: string | null;
+        };
+        Update: {
+          arrow_id?: string | null;
+          detected_at?: string;
+          dropped_device?: string | null;
+          dropped_value?: string;
+          id?: never;
+          kept_device?: string | null;
+          kept_value?: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          session_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sync_conflicts_arrow_id_fkey";
+            columns: ["arrow_id"];
+            isOneToOne: false;
+            referencedRelation: "arrow_details";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sync_conflicts_arrow_id_fkey";
+            columns: ["arrow_id"];
+            isOneToOne: false;
+            referencedRelation: "arrows";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sync_conflicts_resolved_by_fkey";
+            columns: ["resolved_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sync_conflicts_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "arrow_details";
+            referencedColumns: ["session_id"];
+          },
+          {
+            foreignKeyName: "sync_conflicts_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "session_summaries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "sync_conflicts_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "sessions";
             referencedColumns: ["id"];
           },
         ];
@@ -815,6 +1255,13 @@ export type Database = {
             referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "sessions_template_id_fkey";
+            columns: ["template_id"];
+            isOneToOne: false;
+            referencedRelation: "session_templates";
+            referencedColumns: ["id"];
+          },
         ];
       };
     };
@@ -839,9 +1286,17 @@ export type Database = {
         };
         Returns: undefined;
       };
+      admin_sign_out_everywhere: {
+        Args: { p_user_id: string };
+        Returns: undefined;
+      };
       admin_trash_template_sessions: {
         Args: { p_template_id: string };
         Returns: number;
+      };
+      admin_unlock_account: {
+        Args: { p_login_id: string };
+        Returns: undefined;
       };
       athlete_performance: {
         Args: {
@@ -880,13 +1335,51 @@ export type Database = {
           x_count: number;
         }[];
       };
+      decide_correction_request: {
+        Args: { p_approve: boolean; p_id: string; p_note?: string };
+        Returns: undefined;
+      };
+      login_gate_status: {
+        Args: { p_login_id: string };
+        Returns: {
+          attempts_left: number;
+          locked_until: string;
+        }[];
+      };
+      my_account_state: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          must_change_password: boolean;
+        }[];
+      };
+      record_login_failure: {
+        Args: { p_device_id?: string; p_login_id: string };
+        Returns: {
+          attempts_left: number;
+          locked_until: string;
+        }[];
+      };
+      record_login_success: {
+        Args: { p_device_id?: string; p_login_id: string };
+        Returns: undefined;
+      };
+      record_logout: { Args: { p_device_id?: string }; Returns: undefined };
+      request_password_reset: {
+        Args: { p_login_id: string };
+        Returns: undefined;
+      };
+      resolve_password_reset: { Args: { p_id: string }; Returns: undefined };
+      resolve_sync_conflict: { Args: { p_id: number }; Returns: undefined };
       save_session_template: {
         Args: {
           p_athlete_ids: string[];
+          p_coach_ids?: string[];
           p_id: string;
+          p_positions?: Json;
           p_rounds: Json;
           p_session_date: string;
           p_session_type: Database["public"]["Enums"]["session_type"];
+          p_setup?: Json;
           p_title: string;
           p_venue: Database["public"]["Enums"]["venue"];
         };
@@ -914,18 +1407,32 @@ export type Database = {
         }[];
       };
       scorer_trashed_sessions: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           id: string;
           trashed_at: string;
         }[];
       };
+      template_standings: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          arrows: number;
+          athlete_name: string;
+          session_id: string;
+          template_id: string;
+          ten_plus_x_count: number;
+          total_points: number;
+          x_count: number;
+        }[];
+      };
     };
     Enums: {
       app_role: "admin" | "scorer";
+      arrow_order: "sorted" | "as_entered";
       gender: "male" | "female";
-      session_status: "in_progress" | "completed" | "cancelled";
+      session_status: "in_progress" | "completed" | "cancelled" | "withdrawn";
       session_type: "training" | "competition";
+      submission_mode: "round_wise" | "session_wise" | "coach_chooses";
       venue: "indoor" | "outdoor";
     };
     CompositeTypes: {
@@ -1058,9 +1565,11 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "scorer"],
+      arrow_order: ["sorted", "as_entered"],
       gender: ["male", "female"],
-      session_status: ["in_progress", "completed", "cancelled"],
+      session_status: ["in_progress", "completed", "cancelled", "withdrawn"],
       session_type: ["training", "competition"],
+      submission_mode: ["round_wise", "session_wise", "coach_chooses"],
       venue: ["indoor", "outdoor"],
     },
   },

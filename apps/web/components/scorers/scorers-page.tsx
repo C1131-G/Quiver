@@ -27,6 +27,7 @@ import {
 } from "@workspace/ui/components/select";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { useDeferredValue, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import { DataTable } from "@/components/data-table/data-table";
 import { PageHeader } from "@/components/page-header";
@@ -35,14 +36,16 @@ import type { AccountDialogKind } from "./account-columns";
 import { buildAccountColumns } from "./account-columns";
 import { EditUserDialog, ResetPasswordDialog } from "./account-dialogs";
 import { CreateUserDialog } from "./create-user-dialog";
+import { ResetRequestsPanel } from "./reset-requests-panel";
 import { SetActiveDialog } from "./set-active-dialog";
+import { useSignOutEverywhere, useUnlockAccount } from "./use-reset-requests";
 import type { Profile } from "./use-scorers";
 import { useAccounts } from "./use-scorers";
 
 // Scorers first: that is what this page is for. Admin accounts are one
 // filter away, since admins are provisioned here too.
 const ROLE_FILTERS = [
-  { label: "Scorers", value: "scorer" },
+  { label: "Coaches", value: "scorer" },
   { label: "Admins", value: "admin" },
   { label: "All accounts", value: "all" },
 ];
@@ -76,12 +79,12 @@ const UsersEmpty = ({ filtered }: { filtered: boolean }) => (
         <UsersIcon aria-hidden="true" />
       </EmptyMedia>
       <EmptyTitle>
-        {filtered ? "No matching accounts" : "No scorers yet"}
+        {filtered ? "No matching accounts" : "No coaches yet"}
       </EmptyTitle>
       <EmptyDescription>
         {filtered
           ? "Try a different search or clear the filters."
-          : "Add a scorer so they can sign in on SSAIT_Scorekeeper."}
+          : "Add a coach so they can sign in on SSAIT_Scorekeeper."}
       </EmptyDescription>
     </EmptyHeader>
   </Empty>
@@ -97,13 +100,30 @@ export const ScorersPage = () => {
   const [dialogKind, setDialogKind] = useState<AccountDialogKind>();
   const [dialogUser, setDialogUser] = useState<Profile>();
 
+  const { mutate: unlockAccount } = useUnlockAccount();
+  const { mutate: signOutEverywhere } = useSignOutEverywhere();
   const columns = useMemo(
     () =>
       buildAccountColumns((kind, user) => {
+        if (kind === "unlock") {
+          unlockAccount(user.login_id, {
+            onError: (failure) => toast.error(failure.message),
+            onSuccess: () => toast.success(`${user.full_name} is unlocked.`),
+          });
+          return;
+        }
+        if (kind === "signout") {
+          signOutEverywhere(user.id, {
+            onError: (failure) => toast.error(failure.message),
+            onSuccess: () =>
+              toast.success(`${user.full_name} is signed out on every phone.`),
+          });
+          return;
+        }
         setDialogUser(user);
         setDialogKind(kind);
       }),
-    []
+    [signOutEverywhere, unlockAccount]
   );
   // The list filters on the deferred keystrokes so typing stays responsive
   // while the account list re-filters in the background.
@@ -132,9 +152,11 @@ export const ScorersPage = () => {
             Add scorer
           </Button>
         }
-        description="Scorers sign in on SSAIT_Scorekeeper to record scores. Switch the filter to Admins to manage SSAIT_Scorekeeper admin accounts."
-        title="Scorers"
+        description="Coaches sign in on SSAIT_Scorekeeper to record scores. Switch the filter to Admins to manage SSAIT_Scorekeeper admin accounts."
+        title="Coaches"
       />
+
+      <ResetRequestsPanel />
 
       <div className="mb-4 flex flex-wrap gap-2">
         <InputGroup className="max-w-xs">
@@ -142,7 +164,7 @@ export const ScorersPage = () => {
             <MagnifyingGlassIcon aria-hidden="true" />
           </InputGroupAddon>
           <InputGroupInput
-            aria-label="Search scorers"
+            aria-label="Search coaches"
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search name or login ID"
             value={search}
@@ -201,7 +223,7 @@ export const ScorersPage = () => {
           empty={<UsersEmpty filtered={filtered} />}
           getRowId={(user) => user.id}
           initialSorting={[{ desc: false, id: "full_name" }]}
-          label="Scorers"
+          label="Coaches"
         />
       ) : null}
 

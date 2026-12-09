@@ -21,11 +21,25 @@ export type TemplateRoundInput = Pick<
   "arrows_per_end" | "distance_id" | "planned_ends" | "target_face_id"
 >;
 
+/** The setup the database reads from `p_setup`; leaving a key out resets it. */
+export interface TemplateSetup {
+  arrow_order: Database["public"]["Enums"]["arrow_order"];
+  event_id: number | null;
+  publish: boolean;
+  session_count: number;
+  start_time: string | null;
+  submission_mode: Database["public"]["Enums"]["submission_mode"];
+}
+
 export interface TemplateInput {
   athleteIds: string[];
+  coachIds: string[];
+  /** Target position (for example "5A") by athlete id. */
+  positions: Record<string, string>;
   rounds: TemplateRoundInput[];
   sessionDate: string;
   sessionType: Functions["save_session_template"]["Args"]["p_session_type"];
+  setup: TemplateSetup;
   title: string;
   venue: Functions["save_session_template"]["Args"]["p_venue"];
 }
@@ -36,8 +50,10 @@ export const templateKeys = {
 
 const TEMPLATE_SELECT = `
   id, title, session_date, session_type, venue,
+  start_time, event_id, session_count, submission_mode, arrow_order, published_at,
   rounds:session_template_rounds(round_no, distance_id, target_face_id, arrows_per_end, planned_ends),
-  athletes:session_template_athletes(athlete_id),
+  athletes:session_template_athletes(athlete_id, target_position),
+  coaches:session_template_coaches(coach_id),
   sessions(athlete_id, status)
 `;
 
@@ -85,10 +101,13 @@ export const useSaveTemplate = () => {
     }) => {
       const { error } = await createClient().rpc("save_session_template", {
         p_athlete_ids: input.athleteIds,
+        p_coach_ids: input.coachIds,
         p_id: id ?? crypto.randomUUID(),
+        p_positions: input.positions,
         p_rounds: input.rounds,
         p_session_date: input.sessionDate,
         p_session_type: input.sessionType,
+        p_setup: { ...input.setup },
         p_title: input.title,
         p_venue: input.venue,
       });

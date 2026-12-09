@@ -1,4 +1,5 @@
 import { eq, useLiveQuery } from "@tanstack/react-db";
+import type { EntryMode } from "@workspace/shared/submission";
 import { Ellipsis } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, View } from "react-native";
@@ -9,7 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import { useScorerDb } from "@/db/scorer-db-context";
 
-import { abandonSession, submitSession } from "./close-session";
+import {
+  abandonSession,
+  submitSession,
+  withdrawAthlete,
+} from "./close-session";
+import { SubmitSheet, WithdrawSheet } from "./close-sheets";
+import { sessionCanBeSubmitted } from "./entry-gate";
 import type { RoundCard } from "./use-scorecard";
 import { arrowProgress } from "./use-scorecard";
 
@@ -39,23 +46,33 @@ const useCanDiscard = (sessionId: string) => {
   return queued !== undefined && sent === undefined;
 };
 
-const submitWarning = (cards: readonly RoundCard[]) => {
-  const { planned, shot } = arrowProgress(cards);
-  const locked = "After submitting, its scores can't be changed on this phone.";
-  if (shot < planned) {
+/** Why the session cannot be submitted yet, or nothing when it can. */
+const submitBlock = (
+  cards: readonly RoundCard[],
+  mode: EntryMode | undefined
+) => {
+  if (mode === undefined) {
     return {
-      message: `Only ${shot} of ${planned} arrows are scored. ${locked}`,
-      title: "Submit with arrows missing?",
+      message: "Choose how to enter scores first.",
+      title: "Can't submit yet",
     };
   }
+  if (sessionCanBeSubmitted(mode, cards)) {
+    return;
+  }
+  const { planned, shot } = arrowProgress(cards);
   return {
-    message: `${locked} An admin can still correct them in SSAIT_Scorekeeper.`,
-    title: "Submit this session?",
+    message:
+      shot < planned
+        ? `${planned - shot} arrows are still missing. Enter them to submit.`
+        : "Submit every round first.",
+    title: "Can't submit yet",
   };
 };
 
 export interface CloseSessionProps {
   cards: readonly RoundCard[];
+  mode: EntryMode | undefined;
   onDiscarded: () => void;
   sendBlocked: boolean;
   sessionId: string;
@@ -71,6 +88,7 @@ const BLOCKED_MESSAGE =
  */
 const useCloseSession = ({
   cards,
+  mode,
   onDiscarded,
   sendBlocked,
   sessionId,
@@ -79,16 +97,24 @@ const useCloseSession = ({
   const discardable = useCanDiscard(sessionId);
   const [closing, setClosing] = useState(false);
 
-  const submit = async () => {
+  const [sheet, setSheet] = useState<"submit" | "withdraw" | null>(null);
+  const closeSheet = () => setSheet(null);
+
+  const finish = async (close: () => Promise<void>, done: string) => {
     setClosing(true);
     try {
-      await submitSession(db, sessionId);
-      toast.success("Session submitted.");
+      await close();
+      toast.success(done);
+      setSheet(null);
     } catch {
       toast.error(SAVE_FAILED);
     }
     setClosing(false);
   };
+  const submit = (note: string) =>
+    finish(() => submitSession(db, sessionId, note), "Session submitted.");
+  const withdraw = (reason: string) =>
+    finish(() => withdrawAthlete(db, sessionId, reason), "Athlete withdrawn.");
 
   const abandon = async () => {
     setClosing(true);
@@ -107,12 +133,32 @@ const useCloseSession = ({
   };
 
   const confirmSubmit = () => {
-    const { message, title } = submitWarning(cards);
-    Alert.alert(title, message, [
-      { style: "cancel", text: "Keep scoring" },
-      { onPress: submit, text: "Submit" },
-    ]);
+    const blocked = submitBlock(cards, mode);
+    if (blocked) {
+      Alert.alert(blocked.title, blocked.message);
+      return;
+    }
+    setSheet("submit");
   };
+  const confirmWithdraw = () => setSheet("withdraw");
+
+  const sheets = (
+    <>
+      <SubmitSheet
+        busy={closing}
+        cards={cards}
+        onClose={closeSheet}
+        onConfirm={submit}
+        open={sheet === "submit"}
+      />
+      <WithdrawSheet
+        busy={closing}
+        onClose={closeSheet}
+        onConfirm={withdraw}
+        open={sheet === "withdraw"}
+      />
+    </>
+  );
 
   const confirmAbandon = () => {
     if (discardable) {
@@ -140,17 +186,26 @@ const useCloseSession = ({
     closing,
     confirmAbandon,
     confirmSubmit,
+    confirmWithdraw,
     disabled: closing || sendBlocked,
     discardable,
+    sheets,
   };
 };
 
 /** Shown once every arrow is in: submitting is the obvious next step. */
 export const CloseSessionButtons = (props: CloseSessionProps) => {
-  const { closing, confirmAbandon, confirmSubmit, disabled, discardable } =
-    useCloseSession(props);
+  const {
+    closing,
+    confirmAbandon,
+    confirmSubmit,
+    disabled,
+    discardable,
+    sheets,
+  } = useCloseSession(props);
   return (
     <View className="gap-2">
+      {sheets}
       {props.sendBlocked ? (
         <Text variant="muted">{BLOCKED_MESSAGE}</Text>
       ) : null}
@@ -182,8 +237,14 @@ export const CloseSessionButtons = (props: CloseSessionProps) => {
  * from the keypad until the session is finished.
  */
 export const SessionMenuButton = (props: CloseSessionProps) => {
-  const { closing, confirmAbandon, confirmSubmit, discardable } =
-    useCloseSession(props);
+  const {
+    closing,
+    confirmAbandon,
+    confirmSubmit,
+    confirmWithdraw,
+    discardable,
+    sheets,
+  } = useCloseSession(props);
   const openMenu = () => {
     if (props.sendBlocked) {
       Alert.alert("Can't close yet", BLOCKED_MESSAGE);
@@ -191,6 +252,7 @@ export const SessionMenuButton = (props: CloseSessionProps) => {
     }
     Alert.alert("Session", undefined, [
       { onPress: confirmSubmit, text: "Submit session" },
+      { onPress: confirmWithdraw, text: "Withdraw athlete" },
       {
         onPress: confirmAbandon,
         style: "destructive",
@@ -200,15 +262,18 @@ export const SessionMenuButton = (props: CloseSessionProps) => {
     ]);
   };
   return (
-    <Button
-      aria-busy={closing}
-      aria-label="Session options"
-      disabled={closing}
-      onPress={openMenu}
-      size="icon"
-      variant="ghost"
-    >
-      <MoreIcon colorClassName="accent-foreground" size={20} />
-    </Button>
+    <>
+      {sheets}
+      <Button
+        aria-busy={closing}
+        aria-label="Session options"
+        disabled={closing}
+        onPress={openMenu}
+        size="icon"
+        variant="ghost"
+      >
+        <MoreIcon colorClassName="accent-foreground" size={20} />
+      </Button>
+    </>
   );
 };

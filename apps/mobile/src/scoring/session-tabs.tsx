@@ -18,6 +18,7 @@ const STATUS_MARKS = {
   cancelled: " · Cancelled",
   completed: " ✓",
   in_progress: "",
+  withdrawn: " · Withdrawn",
 } as const;
 
 /**

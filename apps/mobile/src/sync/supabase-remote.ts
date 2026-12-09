@@ -37,7 +37,15 @@ const upsertBatch = (client: SupabaseClient<Database>, batch: UpsertBatch) => {
       );
     }
     case "ends": {
-      return client.from("ends").upsert(batch.rows);
+      return client.from("ends").upsert(
+        batch.rows.map((row) => ({
+          end_no: row.end_no,
+          id: row.id,
+          reopen_reason: row.reopen_reason ?? null,
+          round_id: row.round_id,
+          submitted_at: row.submitted_at ?? null,
+        }))
+      );
     }
     case "rounds": {
       return client.from("rounds").upsert(batch.rows);

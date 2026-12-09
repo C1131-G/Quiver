@@ -1,3 +1,4 @@
+import { roundAverage } from "@workspace/shared/ranking";
 import { View } from "react-native";
 
 import { Text } from "@/components/ui/text";
@@ -40,6 +41,14 @@ export const StatsStrip = ({ cards }: { cards: readonly RoundCard[] }) => {
     xCount += card.score.xCount;
   }
   const average = shot === 0 ? "–" : (total / shot).toFixed(1);
+  const completedRounds = cards.reduce(
+    (sum, card) => sum + card.score.rows.filter((row) => row.complete).length,
+    0
+  );
+  const roundAvg =
+    completedRounds === 0
+      ? "–"
+      : roundAverage(total, completedRounds).toFixed(1);
 
   return (
     <View
@@ -54,6 +63,8 @@ export const StatsStrip = ({ cards }: { cards: readonly RoundCard[] }) => {
       />
       <View className="bg-foreground/10 w-px" />
       <Cell label="Avg" value={average} />
+      <View className="bg-foreground/10 w-px" />
+      <Cell label="Rnd avg" value={roundAvg} />
       <View className="bg-foreground/10 w-px" />
       <Cell label="10+X" value={String(tenPlusX)} />
       <View className="bg-foreground/10 w-px" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { DotsThreeIcon } from "@phosphor-icons/react";
+import { COACH_LABEL } from "@workspace/shared/terms";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import {
@@ -16,7 +17,12 @@ import { formatDateTime } from "@/lib/format";
 
 import type { Profile } from "./use-scorers";
 
-export type AccountDialogKind = "edit" | "reset" | "active";
+export type AccountDialogKind =
+  | "edit"
+  | "reset"
+  | "active"
+  | "unlock"
+  | "signout";
 
 const column = createDataTableColumnHelper<Profile>();
 
@@ -37,7 +43,7 @@ export const buildAccountColumns = (
     column.accessor("role", {
       cell: (cell) => (
         <Badge variant={cell.getValue() === "admin" ? "default" : "secondary"}>
-          {cell.getValue() === "admin" ? "Admin" : "Scorer"}
+          {cell.getValue() === "admin" ? "Admin" : COACH_LABEL}
         </Badge>
       ),
       header: "Role",
@@ -85,6 +91,16 @@ export const buildAccountColumns = (
                 onClick={() => openDialog("reset", row.original)}
               >
                 Reset password
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => openDialog("unlock", row.original)}
+              >
+                Unlock account
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => openDialog("signout", row.original)}
+              >
+                Sign out everywhere
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem

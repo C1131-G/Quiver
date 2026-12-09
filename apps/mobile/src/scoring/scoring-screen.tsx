@@ -8,12 +8,16 @@ import { useScorerDb } from "@/db/scorer-db-context";
 import { SyncIssueNotice, SyncStatusLine } from "@/sync/sync-status";
 import { usePendingSync } from "@/sync/use-sync-status";
 
+import { CorrectionRequestButton } from "./correction-request-sheet";
 import { DistributionPanel } from "./distribution-panel";
 import { EntryArea } from "./entry-area";
+import { gateForScreen } from "./entry-gate";
 import { PromptRow } from "./prompt-row";
+import { EntryModePicker, RoundSubmitBar } from "./round-submit-bar";
 import { ScorecardSummary } from "./scorecard-summary";
 import {
   currentRoundIndex,
+  distributionVisibility,
   endsFor,
   distributionFor,
   marksForCard,
@@ -21,6 +25,7 @@ import {
 } from "./scoring-screen-helpers";
 import type { SessionTab } from "./session-tabs";
 import { SessionTabs } from "./session-tabs";
+import { useEntryModeOfSession } from "./use-entry-mode";
 import { arrowProgress, useScorecard } from "./use-scorecard";
 import { useScoringScreenActions } from "./use-scoring-screen-actions";
 
@@ -60,11 +65,16 @@ export const ScoringScreen = ({
   const [chosenEndNo, setChosenEndNo] = useState<number | null>(null);
   const [distributionOpen, setDistributionOpen] = useState<boolean>();
 
-  const roundIndex = chosenRoundIndex ?? currentRoundIndex(cards);
+  const { allowed, mode } = useEntryModeOfSession(sessionId);
+  const roundIndex = chosenRoundIndex ?? currentRoundIndex(cards, mode);
   const card = cards[roundIndex];
   const distribution = distributionFor(cards);
   const title = session?.athleteName ?? "Scoring";
-  const { editableEndNo, targetEndNo, targetShot } = endsFor(card, chosenEndNo);
+  const { editableEndNo, targetEndNo, targetShot } = endsFor(
+    card,
+    chosenEndNo,
+    mode
+  );
   const actions = useScoringScreenActions({
     card,
     db,
@@ -88,6 +98,14 @@ export const ScoringScreen = ({
 
   const targetFull = targetShot >= card.round.arrows_per_end;
   const readOnly = session?.status !== "in_progress";
+  const { canScore, canSubmitSession, gate, submitAction } = gateForScreen({
+    cards,
+    mode,
+    readOnly,
+    roundIndex,
+    targetEndNo,
+    targetFull,
+  });
 
   const selectRound = (index: number) => {
     setChosenRoundIndex(index);
@@ -109,21 +127,24 @@ export const ScoringScreen = ({
 
   const prompt = promptFor({
     arrowsPerEnd: card.round.arrows_per_end,
+    gate,
     status: session?.status,
     targetEndNo,
     targetShot,
   });
-  const canShowDistribution =
-    session?.status !== "cancelled" && distribution.scoredRounds >= 2;
-  const showDistribution = distributionOpen ?? canShowDistribution;
+  const { canShowDistribution, showDistribution } = distributionVisibility(
+    session?.status,
+    distribution.scoredRounds,
+    distributionOpen
+  );
 
   const closeProps = {
     cards,
+    mode,
     onDiscarded,
     sendBlocked: syncIssue !== undefined,
     sessionId,
   };
-  const canScore = !readOnly && targetEndNo !== null && !targetFull;
   const targetMarks = marksForCard(card);
 
   return (
@@ -152,10 +173,22 @@ export const ScoringScreen = ({
             open={showDistribution}
           />
         ) : null}
+        {session?.status === "completed" ? (
+          <CorrectionRequestButton cards={cards} sessionId={sessionId} />
+        ) : null}
         <SyncStatusLine />
-        {readOnly ? null : (
+        {readOnly || mode !== undefined ? null : (
+          <EntryModePicker allowed={allowed} sessionId={sessionId} />
+        )}
+        {submitAction && targetEndNo !== null ? (
+          <RoundSubmitBar
+            action={submitAction}
+            endRef={{ endNo: targetEndNo, roundId: card.round.id }}
+          />
+        ) : null}
+        {readOnly || mode === undefined ? null : (
           <EntryArea
-            allShot={cards.every((round) => round.nextEndNo === null)}
+            allShot={canSubmitSession}
             arrowsPerEnd={card.round.arrows_per_end}
             canScore={canScore}
             close={closeProps}

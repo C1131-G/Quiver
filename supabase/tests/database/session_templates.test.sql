@@ -84,9 +84,10 @@ select lives_ok(
     $$ select public.save_session_template(
          %L, 'State trials', '2026-10-04', 'competition', 'outdoor',
          '[{"distance_id": null, "target_face_id": null, "arrows_per_end": 6, "planned_ends": 12}]',
-         (select ids[1:1] from picked)
+         (select ids[1:1] from picked),
+         '{"publish": true}'::jsonb, array[%L::uuid]
        ) $$,
-    :'plan_id'
+    :'plan_id', :'scorer_id'
   ),
   'an admin edits the scheduled session'
 );

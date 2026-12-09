@@ -8,9 +8,25 @@ import {
 } from "@workspace/shared/accounts";
 import { z } from "zod";
 
+import { getDeviceId } from "@/lib/device-id";
 import { supabaseEnv } from "@/lib/env";
 import { secureStorage } from "@/lib/secure-storage";
 import { AUTH_STORAGE_KEY, supabase } from "@/lib/supabase";
+
+import {
+  clearDeviceTrust,
+  readTrustedUntil,
+  saveOfflineUnlock,
+  saveTrust,
+} from "./device-settings";
+import {
+  gateStatus,
+  recordFailure,
+  recordLogout,
+  recordSuccess,
+} from "./login-gate";
+import { lockedMessage, wrongPasswordMessage } from "./sign-in-messages";
+import { isTrusted } from "./trusted-device";
 
 /** Who is signed in. Local data is kept per scorer, keyed by `userId`. */
 export interface Scorer {
@@ -29,7 +45,7 @@ export const NOT_CONFIGURED =
   "Sign-in is not configured for this build. Contact your administrator.";
 
 const ADMIN_ACCOUNT =
-  "This is an admin account. Admins sign in to SSAIT_Scorekeeper on a computer; SSAIT_Scorekeeper is for scorers.";
+  "This is an admin account. Admins sign in to SSAIT_Scorekeeper on a computer; SSAIT_Scorekeeper is for coaches.";
 
 const toScorer = (user: {
   email?: string | undefined;
@@ -87,12 +103,46 @@ const TRACKED_EVENTS = new Set<AuthChangeEvent>([
   "USER_UPDATED",
 ]);
 
+/**
+ * Tells the activity log this phone signed out. Best effort and short: with
+ * no signal the phone still signs out, and that sign-out is simply not logged.
+ */
+const reportLogout = async () => {
+  try {
+    await recordLogout(await getDeviceId());
+  } catch {
+    // Signing out must never wait on the log.
+  }
+};
+
+/**
+ * Signs out on this phone only. The server session is revoked when online;
+ * offline, the local session is dropped anyway so the phone can change hands.
+ */
+export const signOut = async () => {
+  if (!supabase) {
+    return;
+  }
+  await reportLogout();
+  await clearDeviceTrust();
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) {
+    await secureStorage.removeItem(AUTH_STORAGE_KEY);
+    authAtom.set({ status: "signed-out" });
+  }
+};
+
 const loadSession = async () => {
   if (!supabase) {
     authAtom.set({ status: "signed-out" });
     return;
   }
   try {
+    // A session past its trusted window ends here; scores stay on the phone.
+    if (!isTrusted(await readTrustedUntil(), new Date())) {
+      await signOut();
+      return;
+    }
     const { data, error } = await supabase.auth.getSession();
     if (error && isAuthRetryableFetchError(error)) {
       const scorer = await readStoredScorer();
@@ -121,37 +171,50 @@ export const restoreSession = () => {
   return () => subscription?.unsubscribe();
 };
 
-/** Signs in with a username; returns an error message, or null. */
-export const signIn = async (username: string, password: string) => {
+/**
+ * Signs in with a username; returns an error message, or null. The account's
+ * lockout is checked first and wrong passwords are counted, so five wrong
+ * ones lock it for fifteen minutes. With no connection the sign-in goes
+ * ahead unchecked, since nothing can be counted.
+ */
+export const signIn = async (
+  username: string,
+  password: string,
+  remember = true
+) => {
   if (!(supabase && supabaseEnv)) {
     return NOT_CONFIGURED;
   }
   const { auth } = supabase;
+  const loginId = username.trim().toLowerCase();
+  const [deviceId, before] = await Promise.all([
+    getDeviceId(),
+    gateStatus(loginId),
+  ]);
+  if (before?.lockedUntil) {
+    return lockedMessage(before.lockedUntil, new Date());
+  }
   const { data, error } = await auth.signInWithPassword({
     email: usernameToEmail(username, supabaseEnv.loginDomain),
     password,
   });
   if (error) {
-    return readableSignInError(error.message);
+    if (!error.message.toLowerCase().includes("invalid login credentials")) {
+      return readableSignInError(error.message);
+    }
+    const after = await recordFailure(loginId, deviceId);
+    return after
+      ? wrongPasswordMessage(after.attemptsLeft)
+      : readableSignInError(error.message);
   }
   if (!isScorerRole(data.user.app_metadata)) {
     await auth.signOut({ scope: "local" });
     return ADMIN_ACCOUNT;
   }
+  await Promise.all([
+    recordSuccess(loginId, deviceId),
+    saveTrust(remember),
+    saveOfflineUnlock(password),
+  ]);
   return null;
-};
-
-/**
- * Signs out on this phone only. The server session is revoked when online;
- * offline, the local session is dropped anyway so the phone can change hands.
- */
-export const signOut = async () => {
-  if (!supabase) {
-    return;
-  }
-  const { error } = await supabase.auth.signOut({ scope: "local" });
-  if (error) {
-    await secureStorage.removeItem(AUTH_STORAGE_KEY);
-    authAtom.set({ status: "signed-out" });
-  }
 };

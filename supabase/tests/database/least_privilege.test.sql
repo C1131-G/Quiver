@@ -30,6 +30,10 @@ select is(
     join pg_namespace n on n.oid = p.pronamespace
     where n.nspname in ('public', 'private')
       and has_function_privilege('anon', p.oid, 'EXECUTE')
+      -- The sign-in gate and forgot-password work before anyone is signed in.
+      and p.proname not in (
+        'login_gate_status', 'record_login_failure', 'request_password_reset'
+      )
   ),
   0,
   'anon cannot execute application or helper routines'
@@ -90,7 +94,8 @@ select is(
       and privilege_type = 'DELETE'
       and table_name not in (
         'sessions', 'rounds', 'ends', 'arrows', 'session_templates',
-        'session_template_rounds', 'session_template_athletes'
+        'session_template_rounds', 'session_template_athletes',
+        'session_template_coaches'
       )
   ),
   0,
@@ -106,7 +111,8 @@ select is(
       and table_name not in (
         'categories', 'events', 'distances', 'target_faces', 'athletes',
         'sessions', 'rounds', 'ends', 'arrows', 'session_templates',
-        'session_template_rounds', 'session_template_athletes'
+        'session_template_rounds', 'session_template_athletes',
+        'session_template_coaches', 'correction_requests'
       )
   ),
   0,

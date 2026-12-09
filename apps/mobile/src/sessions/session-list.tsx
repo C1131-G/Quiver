@@ -5,11 +5,10 @@ import { coalesce, eq, isNull, useLiveQuery } from "@tanstack/react-db";
 import { useQuery } from "@tanstack/react-query";
 import { useSelector } from "@tanstack/react-store";
 import { router } from "expo-router";
-import { memo, useCallback, useState } from "react";
+import { memo, useCallback } from "react";
 import { Image, View } from "react-native";
-import { toast } from "sonner-native";
 
-import { authAtom, signOut } from "@/auth/auth-store";
+import { authAtom } from "@/auth/auth-store";
 import { EmptyState } from "@/components/empty-state";
 import { ListRow } from "@/components/list-row";
 import { StyledSafeAreaView } from "@/components/styled";
@@ -129,22 +128,6 @@ const Header = () => {
   const email = useSelector(authAtom, (state) =>
     state.status === "signed-in" ? state.scorer.email : ""
   );
-  const [signingOut, setSigningOut] = useState(false);
-
-  // Signing out swaps this screen for sign-in, so there is no state to reset
-  // on success; a failure resets it so the button can be pressed again.
-  const handleSignOut = async () => {
-    setSigningOut(true);
-    try {
-      await signOut();
-      toast.success(
-        "Signed out. Scores stay on this phone for your next sign-in."
-      );
-    } catch {
-      toast.error("Could not sign out. Please try again.");
-      setSigningOut(false);
-    }
-  };
 
   return (
     <View className="flex-row items-center justify-between gap-3 pt-2">
@@ -165,16 +148,20 @@ const Header = () => {
         </View>
       </View>
       <Button
-        aria-busy={signingOut}
         className="h-11 min-h-11"
-        disabled={signingOut}
-        onPress={handleSignOut}
+        onPress={() => router.push("/rankings")}
         size="sm"
         variant="outline"
       >
-        <Text numberOfLines={1}>
-          {signingOut ? "Signing out…" : "Sign out"}
-        </Text>
+        <Text numberOfLines={1}>Rankings</Text>
+      </Button>
+      <Button
+        className="h-11 min-h-11"
+        onPress={() => router.push("/settings")}
+        size="sm"
+        variant="outline"
+      >
+        <Text numberOfLines={1}>Settings</Text>
       </Button>
     </View>
   );

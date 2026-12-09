@@ -55,7 +55,12 @@ export type Session = Pick<
 > &
   // Added once phones already held sessions, so older rows lack it. Stored
   // rows are kept rather than rebuilt: a schema bump would clear them.
-  Partial<Pick<Row<"sessions">, "template_id" | "trashed_at">>;
+  Partial<
+    Pick<
+      Row<"sessions">,
+      "entry_mode" | "notes" | "template_id" | "trashed_at" | "withdrawn_reason"
+    >
+  >;
 
 type TemplateRound = Row<"session_template_rounds">;
 
@@ -67,17 +72,27 @@ type TemplateRound = Row<"session_template_rounds">;
 export type SessionTemplate = Pick<
   Row<"session_templates">,
   "id" | "session_date" | "session_type" | "title" | "venue"
-> & {
-  athlete_ids: string[];
-  rounds: Pick<
-    TemplateRound,
-    | "arrows_per_end"
-    | "distance_id"
-    | "planned_ends"
-    | "round_no"
-    | "target_face_id"
-  >[];
-};
+> &
+  // Added with coach assignment; rows stored earlier lack them until the
+  // next refresh rewrites the scheduled sessions.
+  Partial<
+    Pick<
+      Row<"session_templates">,
+      "arrow_order" | "start_time" | "submission_mode" | "time_of_day"
+    >
+  > & {
+    athlete_ids: string[];
+    /** Target position (for example "5A") by athlete id. */
+    athlete_positions?: Record<string, string>;
+    rounds: Pick<
+      TemplateRound,
+      | "arrows_per_end"
+      | "distance_id"
+      | "planned_ends"
+      | "round_no"
+      | "target_face_id"
+    >[];
+  };
 
 export type Round = Pick<
   Row<"rounds">,
@@ -90,7 +105,11 @@ export type Round = Pick<
   | "target_face_id"
 >;
 
-export type End = Pick<Row<"ends">, "end_no" | "id" | "round_id">;
+// submitted_at arrived with round-wise entry; older stored ends lack it.
+export type End = Pick<Row<"ends">, "end_no" | "id" | "round_id"> & {
+  reopen_reason?: string | null | undefined;
+  submitted_at?: string | null | undefined;
+};
 
 export type Arrow = Pick<
   Row<"arrows">,
@@ -99,6 +118,11 @@ export type Arrow = Pick<
   // Old local rows have no mark fields; keep them readable without clearing
   // the scorer's SQLite file when this metadata is introduced.
   arrow_diameter_mm?: number | null | undefined;
+  // Who entered it and how, for conflicts between phones (spec §11). The
+  // server stamps the coach; the phone says which device, mode and when.
+  device_id?: string | null | undefined;
+  entered_at?: string | null | undefined;
+  entry_mode?: string | null | undefined;
   target_layout_version?: number | undefined;
   target_x?: number | null | undefined;
   target_y?: number | null | undefined;

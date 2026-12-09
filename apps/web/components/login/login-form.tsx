@@ -34,7 +34,7 @@ const NOT_CONFIGURED =
   "Sign-in is not configured for this build. Contact your administrator.";
 
 const SCORER_ACCOUNT =
-  "This is a scorer account. Scorers use SSAIT_Scorekeeper on their phone; only admins can sign in to SSAIT_Scorekeeper.";
+  "This is a coach account. Coaches use SSAIT_Scorekeeper on their phone; only admins can sign in to SSAIT_Scorekeeper.";
 
 /**
  * Supabase answers a bad username or password with one generic error on
