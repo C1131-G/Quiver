@@ -81,8 +81,10 @@ export const useScorecard = (sessionId: string) => {
         .where(({ session }) => eq(session.id, sessionId))
         .select(({ athlete, session, template }) => ({
           arrowOrder: template?.arrow_order,
+          athleteId: session.athlete_id,
           athleteName: athlete?.full_name,
           id: session.id,
+          positions: template?.athlete_positions,
           sessionDate: session.session_date,
           status: session.status,
           title: session.title,
@@ -173,5 +175,11 @@ export const useScorecard = (sessionId: string) => {
     return result;
   }, [arrowOrder, arrows, distances, ends, faces, rounds]);
 
-  return { cards, session: header };
+  const session = header
+    ? {
+        ...header,
+        position: header.positions?.[header.athleteId],
+      }
+    : header;
+  return { cards, session };
 };

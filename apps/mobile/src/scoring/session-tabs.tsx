@@ -9,17 +9,11 @@ import { Text, TextClassContext } from "@/components/ui/text";
 import { useScorerDb } from "@/db/scorer-db-context";
 import { cn } from "@/lib/utils";
 
+import { tabLabel } from "./tab-label";
+
 const ChevronIcon = withUniwind(ChevronDown);
 
 const EMPTY: never[] = [];
-
-/** Closed sessions keep their tab while on screen, marked as closed. */
-const STATUS_MARKS = {
-  cancelled: " · Cancelled",
-  completed: " ✓",
-  in_progress: "",
-  withdrawn: " · Withdrawn",
-} as const;
 
 /**
  * One tab per athlete being scored on this phone: every session still in
@@ -34,18 +28,26 @@ export const useSessionTabs = (activeId: string | undefined) => {
         .leftJoin({ athlete: db.athletes }, ({ athlete, session }) =>
           eq(athlete.id, session.athlete_id)
         )
+        .leftJoin({ template: db.sessionTemplates }, ({ session, template }) =>
+          eq(template.id, session.template_id)
+        )
         .where(({ session }) =>
           or(eq(session.status, "in_progress"), eq(session.id, activeId ?? ""))
         )
         .orderBy(({ session }) => session.started_at, "asc")
-        .select(({ athlete, session }) => ({
+        .select(({ athlete, session, template }) => ({
+          athleteId: session.athlete_id,
           athleteName: athlete?.full_name,
           id: session.id,
+          positions: template?.athlete_positions,
           status: session.status,
         })),
     queryKey: ["scoring", "tabs", activeId ?? ""],
   });
-  return data ?? EMPTY;
+  return (data ?? EMPTY).map(({ positions, ...tab }) => ({
+    ...tab,
+    position: positions?.[tab.athleteId],
+  }));
 };
 
 export type SessionTab = ReturnType<typeof useSessionTabs>[number];
@@ -53,8 +55,7 @@ export type SessionTab = ReturnType<typeof useSessionTabs>[number];
 /** More athletes than this and the switcher becomes a list in a sheet. */
 const MAX_SEGMENTS = 3;
 
-const labelOf = (tab: SessionTab) =>
-  `${tab.athleteName ?? "Unknown athlete"}${STATUS_MARKS[tab.status]}`;
+const labelOf = (tab: SessionTab) => tabLabel(tab);
 
 const TabButton = ({
   className,
