@@ -78,7 +78,11 @@ export type SessionTemplate = Pick<
   Partial<
     Pick<
       Row<"session_templates">,
-      "arrow_order" | "start_time" | "submission_mode" | "time_of_day"
+      | "arrow_order"
+      | "session_count"
+      | "start_time"
+      | "submission_mode"
+      | "time_of_day"
     >
   > & {
     athlete_ids: string[];

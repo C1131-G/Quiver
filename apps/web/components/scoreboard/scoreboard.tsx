@@ -71,6 +71,7 @@ export const Scoreboard = ({ templateId }: { templateId: string }) => {
     athleteIds: template.athletes.map((row) => row.athlete_id),
     athletes: athletes.data,
     rounds: template.rounds,
+    sessionCount: template.session_count,
     sessions: scores.data.sessions,
     summaries: scores.data.summaries,
   });

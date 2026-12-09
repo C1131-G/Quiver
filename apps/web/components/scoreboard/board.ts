@@ -46,7 +46,12 @@ export interface BoardCategory {
   rows: BoardRow[];
 }
 
-export const countPlannedArrows = (rounds: readonly PlannedRound[]) =>
+/** The plan's number of sessions repeats its rounds, so it scales the total. */
+export const countPlannedArrows = (
+  rounds: readonly PlannedRound[],
+  sessionCount = 1
+) =>
+  sessionCount *
   rounds.reduce(
     (total, round) => total + round.arrows_per_end * round.planned_ends,
     0
@@ -114,19 +119,21 @@ const buildRow = ({
   athleteId,
   rounds,
   session,
+  sessionCount,
   summary,
 }: {
   athlete: AthleteRow | undefined;
   athleteId: string;
   rounds: readonly PlannedRound[];
   session: LiveSession | undefined;
+  sessionCount: number;
   summary: SessionSummary | undefined;
 }): BoardRow => {
   const latest = findLatestEnd(session?.rounds ?? []);
   const meters = session
     ? (latest.meters ?? session.rounds[0]?.distance?.meters)
     : plannedDistance(rounds, athlete);
-  const plannedArrows = countPlannedArrows(rounds);
+  const plannedArrows = countPlannedArrows(rounds, sessionCount);
   return {
     ...scoresOf(summary),
     athleteId,
@@ -145,12 +152,14 @@ export const buildBoard = ({
   athleteIds,
   athletes,
   rounds,
+  sessionCount = 1,
   sessions,
   summaries,
 }: {
   athleteIds: readonly string[];
   athletes: readonly AthleteRow[];
   rounds: readonly PlannedRound[];
+  sessionCount?: number;
   sessions: readonly LiveSession[];
   summaries: readonly SessionSummary[];
 }): BoardCategory[] => {
@@ -174,6 +183,7 @@ export const buildBoard = ({
       athleteId,
       rounds,
       session,
+      sessionCount,
       summary: session ? summaryBySession.get(session.id) : undefined,
     });
     categories.set(category, [...(categories.get(category) ?? []), row]);

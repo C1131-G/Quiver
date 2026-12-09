@@ -124,6 +124,30 @@ test("shows each planned athlete once, started or not", () => {
   });
 });
 
+test("the number of sessions multiplies what an athlete is due to shoot (§6.2)", () => {
+  const [group] = buildBoard({
+    athleteIds: ["asha"],
+    athletes: [athlete("asha")],
+    rounds,
+    sessionCount: 2,
+    sessions: [],
+    summaries: [],
+  });
+  const single = buildBoard({
+    athleteIds: ["asha"],
+    athletes: [athlete("asha")],
+    rounds,
+    sessions: [],
+    summaries: [],
+  });
+  expect(group?.rows[0]?.plannedArrows).toBe(
+    2 * (single[0]?.rows[0]?.plannedArrows ?? 0)
+  );
+  expect(group?.rows[0]?.maxPoints).toBe(
+    2 * (single[0]?.rows[0]?.maxPoints ?? 0)
+  );
+});
+
 test("ranks by total then 10+X, sharing equal ranks", () => {
   const scores = new Map([
     ["a", { tens: 1, total: 50 }],
