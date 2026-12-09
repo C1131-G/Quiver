@@ -19,7 +19,7 @@ import {
   SidebarMenuItem,
 } from "@workspace/ui/components/sidebar";
 import { Skeleton } from "@workspace/ui/components/skeleton";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 
 interface NavigationItem {
@@ -58,6 +58,18 @@ const isNavigationItemActive = (
   href: NavigationItem["href"]
 ) => pathname === href || pathname.startsWith(`${href}/`);
 
+/** Must render inside a `Link`; shows a quiet dot while that link's route loads. */
+const NavigationPending = () => {
+  const { pending } = useLinkStatus();
+  return (
+    <span
+      aria-hidden
+      className="ml-auto size-1.5 rounded-full bg-current opacity-0 transition-opacity data-[pending]:animate-pulse data-[pending]:opacity-60 motion-reduce:animate-none"
+      data-pending={pending ? "" : undefined}
+    />
+  );
+};
+
 export const WorkspaceNavigation = () => {
   const pathname = usePathname();
   return (
@@ -86,6 +98,7 @@ export const WorkspaceNavigation = () => {
               }
             />
             <span>{label}</span>
+            <NavigationPending />
           </SidebarMenuButton>
         </SidebarMenuItem>
       ))}
