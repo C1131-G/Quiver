@@ -1,5 +1,4 @@
 import type { PDFFont, PDFPage } from "pdf-lib";
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 const PAGE_WIDTH = 595;
 const PAGE_HEIGHT = 842;
@@ -7,7 +6,6 @@ const MARGIN = 40;
 const LINE_HEIGHT = 16;
 const TITLE_SIZE = 16;
 const TEXT_SIZE = 10;
-const BLACK = rgb(0, 0, 0);
 const LATIN1_LIMIT = 0xff;
 
 /**
@@ -30,6 +28,10 @@ export interface PdfWriter {
 }
 
 export const createPdf = async (): Promise<PdfWriter> => {
+  // Loaded here, not at the top, so the ~400 KB library only downloads when
+  // someone exports a PDF.
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const black = rgb(0, 0, 0);
   const doc = await PDFDocument.create();
   const [regular, bold]: PDFFont[] = await Promise.all([
     doc.embedFont(StandardFonts.Helvetica),
@@ -48,7 +50,7 @@ export const createPdf = async (): Promise<PdfWriter> => {
     }
   };
   const draw = (text: string, x: number, font: PDFFont, size: number) =>
-    page.drawText(printable(text), { color: BLACK, font, size, x, y });
+    page.drawText(printable(text), { color: black, font, size, x, y });
 
   return {
     line: (text, options = {}) => {
@@ -78,7 +80,7 @@ export const createPdf = async (): Promise<PdfWriter> => {
       ensureSpace(LINE_HEIGHT * 3);
       y -= LINE_HEIGHT * 2;
       page.drawLine({
-        color: BLACK,
+        color: black,
         end: { x: MARGIN + 220, y },
         start: { x: MARGIN, y },
         thickness: 0.7,
