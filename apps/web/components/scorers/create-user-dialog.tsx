@@ -27,6 +27,8 @@ import {
 } from "@workspace/ui/components/select";
 import { useEffect, useRef } from "react";
 
+import { useLookups } from "@/components/athletes/use-athletes";
+
 import { readText, useAccountForm } from "./use-account-form";
 import type { AppRole } from "./use-scorers";
 
@@ -35,11 +37,19 @@ const ROLE_ITEMS: { label: string; value: AppRole }[] = [
   { label: "Admin (SSAIT_Scorekeeper)", value: "admin" },
 ];
 
+const NO_DISCIPLINE = "none";
+
 const toCreateRequest = (form: FormData) => ({
   action: "create" as const,
+  bowDisciplineId:
+    readText(form, "bowDisciplineId") === NO_DISCIPLINE
+      ? null
+      : Number(readText(form, "bowDisciplineId")),
+  email: readText(form, "email"),
   fullName: readText(form, "fullName"),
   loginId: readText(form, "loginId"),
   password: readText(form, "password"),
+  phone: readText(form, "phone"),
   // The schema rejects anything that is not a known role.
   role:
     readText(form, "role") === "admin"
@@ -54,6 +64,14 @@ const CreateUserForm = ({ onSaved }: { onSaved: () => void }) => {
     toCreateRequest,
     onSaved
   );
+  const { data: lookups } = useLookups();
+  const disciplineItems = [
+    { label: "Not set", value: NO_DISCIPLINE },
+    ...(lookups?.events ?? []).map((event) => ({
+      label: event.name,
+      value: String(event.id),
+    })),
+  ];
   const errorRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(
@@ -135,6 +153,49 @@ const CreateUserForm = ({ onSaved }: { onSaved: () => void }) => {
           </Select>
         </Field>
         <Field>
+          <FieldLabel htmlFor="user-email">Email (optional)</FieldLabel>
+          <Input
+            aria-describedby={describedBy("email")}
+            aria-invalid={invalid("email")}
+            autoComplete="off"
+            id="user-email"
+            maxLength={254}
+            name="email"
+            type="email"
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="user-phone">Phone (optional)</FieldLabel>
+          <Input
+            aria-describedby={describedBy("phone")}
+            aria-invalid={invalid("phone")}
+            autoComplete="off"
+            id="user-phone"
+            maxLength={32}
+            name="phone"
+            type="tel"
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="user-discipline">Bow discipline</FieldLabel>
+          <Select
+            defaultValue={NO_DISCIPLINE}
+            items={disciplineItems}
+            name="bowDisciplineId"
+          >
+            <SelectTrigger className="w-full" id="user-discipline">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {disciplineItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field>
           <FieldLabel htmlFor="user-password">Password</FieldLabel>
           <Input
             aria-describedby={describedBy("password")}
@@ -147,7 +208,9 @@ const CreateUserForm = ({ onSaved }: { onSaved: () => void }) => {
             required
             type="password"
           />
-          <FieldDescription>At least 8 characters.</FieldDescription>
+          <FieldDescription>
+            At least 8 characters. The coach must change it at first sign-in.
+          </FieldDescription>
         </Field>
         {error ? (
           <FieldError id={FORM_ERROR_ID} ref={errorRef} tabIndex={-1}>

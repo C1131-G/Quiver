@@ -30,6 +30,10 @@ select is(
     join pg_namespace n on n.oid = p.pronamespace
     where n.nspname in ('public', 'private')
       and has_function_privilege('anon', p.oid, 'EXECUTE')
+      -- The sign-in gate and forgot-password work before anyone is signed in.
+      and p.proname not in (
+        'login_gate_status', 'record_login_failure', 'request_password_reset'
+      )
   ),
   0,
   'anon cannot execute application or helper routines'

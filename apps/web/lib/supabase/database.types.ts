@@ -427,35 +427,114 @@ export type Database = {
         };
         Relationships: [];
       };
+      login_attempts: {
+        Row: {
+          attempted_at: string;
+          device_id: string | null;
+          id: number;
+          kind: string;
+          login_id: string;
+        };
+        Insert: {
+          attempted_at?: string;
+          device_id?: string | null;
+          id?: never;
+          kind: string;
+          login_id: string;
+        };
+        Update: {
+          attempted_at?: string;
+          device_id?: string | null;
+          id?: never;
+          kind?: string;
+          login_id?: string;
+        };
+        Relationships: [];
+      };
+      password_reset_requests: {
+        Row: {
+          id: string;
+          login_id: string;
+          requested_at: string;
+          resolved_at: string | null;
+          resolved_by: string | null;
+          status: string;
+        };
+        Insert: {
+          id?: string;
+          login_id: string;
+          requested_at?: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          status?: string;
+        };
+        Update: {
+          id?: string;
+          login_id?: string;
+          requested_at?: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "password_reset_requests_resolved_by_fkey";
+            columns: ["resolved_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
+          bow_discipline_id: number | null;
           created_at: string;
+          email: string | null;
           full_name: string;
           id: string;
           is_active: boolean;
           login_id: string;
+          must_change_password: boolean;
+          phone: string | null;
           role: Database["public"]["Enums"]["app_role"];
           updated_at: string;
         };
         Insert: {
+          bow_discipline_id?: number | null;
           created_at?: string;
+          email?: string | null;
           full_name: string;
           id: string;
           is_active?: boolean;
           login_id: string;
+          must_change_password?: boolean;
+          phone?: string | null;
           role: Database["public"]["Enums"]["app_role"];
           updated_at?: string;
         };
         Update: {
+          bow_discipline_id?: number | null;
           created_at?: string;
+          email?: string | null;
           full_name?: string;
           id?: string;
           is_active?: boolean;
           login_id?: string;
+          must_change_password?: boolean;
+          phone?: string | null;
           role?: Database["public"]["Enums"]["app_role"];
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "profiles_bow_discipline_id_fkey";
+            columns: ["bow_discipline_id"];
+            isOneToOne: false;
+            referencedRelation: "events";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       rounds: {
         Row: {
@@ -1072,6 +1151,10 @@ export type Database = {
         Args: { p_template_id: string };
         Returns: number;
       };
+      admin_unlock_account: {
+        Args: { p_login_id: string };
+        Returns: undefined;
+      };
       athlete_performance: {
         Args: {
           p_athlete_ids?: string[];
@@ -1113,6 +1196,35 @@ export type Database = {
         Args: { p_approve: boolean; p_id: string; p_note?: string };
         Returns: undefined;
       };
+      login_gate_status: {
+        Args: { p_login_id: string };
+        Returns: {
+          attempts_left: number;
+          locked_until: string;
+        }[];
+      };
+      my_account_state: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          must_change_password: boolean;
+        }[];
+      };
+      record_login_failure: {
+        Args: { p_device_id?: string; p_login_id: string };
+        Returns: {
+          attempts_left: number;
+          locked_until: string;
+        }[];
+      };
+      record_login_success: {
+        Args: { p_device_id?: string; p_login_id: string };
+        Returns: undefined;
+      };
+      request_password_reset: {
+        Args: { p_login_id: string };
+        Returns: undefined;
+      };
+      resolve_password_reset: { Args: { p_id: string }; Returns: undefined };
       save_session_template: {
         Args: {
           p_athlete_ids: string[];

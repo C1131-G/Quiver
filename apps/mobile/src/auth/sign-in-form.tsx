@@ -1,4 +1,5 @@
 import { useForm } from "@tanstack/react-form";
+import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import type { TextInput } from "react-native";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
@@ -69,6 +70,7 @@ const PasswordToggle = ({
 );
 
 export const SignInForm = () => {
+  const router = useRouter();
   const passwordRef = useRef<TextInput>(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(
@@ -178,6 +180,13 @@ export const SignInForm = () => {
           </form.Subscribe>
 
           <FieldError message={submitError} />
+
+          <Button
+            onPress={() => router.push("/forgot-password")}
+            variant="ghost"
+          >
+            <Text>Forgot password?</Text>
+          </Button>
         </View>
       </KeyboardAvoidingView>
     </StyledSafeAreaView>

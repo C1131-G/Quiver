@@ -17,7 +17,7 @@ import { formatDateTime } from "@/lib/format";
 
 import type { Profile } from "./use-scorers";
 
-export type AccountDialogKind = "edit" | "reset" | "active";
+export type AccountDialogKind = "edit" | "reset" | "active" | "unlock";
 
 const column = createDataTableColumnHelper<Profile>();
 
@@ -86,6 +86,11 @@ export const buildAccountColumns = (
                 onClick={() => openDialog("reset", row.original)}
               >
                 Reset password
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => openDialog("unlock", row.original)}
+              >
+                Unlock account
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem

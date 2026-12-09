@@ -8,9 +8,13 @@ import {
 } from "@workspace/shared/accounts";
 import { z } from "zod";
 
+import { getDeviceId } from "@/lib/device-id";
 import { supabaseEnv } from "@/lib/env";
 import { secureStorage } from "@/lib/secure-storage";
 import { AUTH_STORAGE_KEY, supabase } from "@/lib/supabase";
+
+import { gateStatus, recordFailure, recordSuccess } from "./login-gate";
+import { lockedMessage, wrongPasswordMessage } from "./sign-in-messages";
 
 /** Who is signed in. Local data is kept per scorer, keyed by `userId`. */
 export interface Scorer {
@@ -121,23 +125,43 @@ export const restoreSession = () => {
   return () => subscription?.unsubscribe();
 };
 
-/** Signs in with a username; returns an error message, or null. */
+/**
+ * Signs in with a username; returns an error message, or null. The account's
+ * lockout is checked first and wrong passwords are counted, so five wrong
+ * ones lock it for fifteen minutes. With no connection the sign-in goes
+ * ahead unchecked, since nothing can be counted.
+ */
 export const signIn = async (username: string, password: string) => {
   if (!(supabase && supabaseEnv)) {
     return NOT_CONFIGURED;
   }
   const { auth } = supabase;
+  const loginId = username.trim().toLowerCase();
+  const [deviceId, before] = await Promise.all([
+    getDeviceId(),
+    gateStatus(loginId),
+  ]);
+  if (before?.lockedUntil) {
+    return lockedMessage(before.lockedUntil, new Date());
+  }
   const { data, error } = await auth.signInWithPassword({
     email: usernameToEmail(username, supabaseEnv.loginDomain),
     password,
   });
   if (error) {
-    return readableSignInError(error.message);
+    if (!error.message.toLowerCase().includes("invalid login credentials")) {
+      return readableSignInError(error.message);
+    }
+    const after = await recordFailure(loginId, deviceId);
+    return after
+      ? wrongPasswordMessage(after.attemptsLeft)
+      : readableSignInError(error.message);
   }
   if (!isScorerRole(data.user.app_metadata)) {
     await auth.signOut({ scope: "local" });
     return ADMIN_ACCOUNT;
   }
+  await recordSuccess(loginId, deviceId);
   return null;
 };
 

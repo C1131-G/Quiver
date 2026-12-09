@@ -35,6 +35,31 @@ type AdminClient = Parameters<Handler>[1]["supabaseAdmin"];
 const fail = (status: number, error: string) =>
   Response.json({ error }, { status });
 
+interface ContactColumns {
+  bow_discipline_id?: number | null;
+  email?: string | null;
+  phone?: string | null;
+}
+
+/** Contact columns the request actually carries; absent means unchanged. */
+const contactColumns = (input: {
+  bowDisciplineId?: number | null | undefined;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+}) => {
+  const columns: ContactColumns = {};
+  if (input.bowDisciplineId !== undefined) {
+    columns.bow_discipline_id = input.bowDisciplineId;
+  }
+  if (input.email !== undefined) {
+    columns.email = input.email;
+  }
+  if (input.phone !== undefined) {
+    columns.phone = input.phone;
+  }
+  return columns;
+};
+
 const createAccount = async (
   admin: AdminClient,
   input: z.infer<typeof createSchema>
@@ -58,7 +83,10 @@ const createAccount = async (
       full_name: input.fullName,
       id: created.user.id,
       login_id: input.loginId,
+      // A temporary password: the coach must replace it at first login.
+      must_change_password: input.role === "scorer",
       role: input.role,
+      ...contactColumns(input),
     })
     .select()
     .single();
@@ -76,7 +104,7 @@ const renameAccount = async (
 ) => {
   const { data: profile, error } = await admin
     .from("profiles")
-    .update({ full_name: input.fullName })
+    .update({ full_name: input.fullName, ...contactColumns(input) })
     .eq("id", input.userId)
     .select()
     .single();
@@ -116,7 +144,16 @@ const resetAccountPassword = async (
   const { error } = await admin.auth.admin.updateUserById(input.userId, {
     password: input.password,
   });
-  return error ? fail(404, "Account not found.") : Response.json({ ok: true });
+  if (error) {
+    return fail(404, "Account not found.");
+  }
+  // The password change cleared the flag; it is a temporary one again.
+  await admin
+    .from("profiles")
+    .update({ must_change_password: true })
+    .eq("id", input.userId)
+    .eq("role", "scorer");
+  return Response.json({ ok: true });
 };
 
 const isActiveProfile = async (

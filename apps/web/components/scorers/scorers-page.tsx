@@ -27,6 +27,7 @@ import {
 } from "@workspace/ui/components/select";
 import { Skeleton } from "@workspace/ui/components/skeleton";
 import { useDeferredValue, useMemo, useState } from "react";
+import { toast } from "sonner";
 
 import { DataTable } from "@/components/data-table/data-table";
 import { PageHeader } from "@/components/page-header";
@@ -35,7 +36,9 @@ import type { AccountDialogKind } from "./account-columns";
 import { buildAccountColumns } from "./account-columns";
 import { EditUserDialog, ResetPasswordDialog } from "./account-dialogs";
 import { CreateUserDialog } from "./create-user-dialog";
+import { ResetRequestsPanel } from "./reset-requests-panel";
 import { SetActiveDialog } from "./set-active-dialog";
+import { useUnlockAccount } from "./use-reset-requests";
 import type { Profile } from "./use-scorers";
 import { useAccounts } from "./use-scorers";
 
@@ -97,13 +100,21 @@ export const ScorersPage = () => {
   const [dialogKind, setDialogKind] = useState<AccountDialogKind>();
   const [dialogUser, setDialogUser] = useState<Profile>();
 
+  const { mutate: unlockAccount } = useUnlockAccount();
   const columns = useMemo(
     () =>
       buildAccountColumns((kind, user) => {
+        if (kind === "unlock") {
+          unlockAccount(user.login_id, {
+            onError: (failure) => toast.error(failure.message),
+            onSuccess: () => toast.success(`${user.full_name} is unlocked.`),
+          });
+          return;
+        }
         setDialogUser(user);
         setDialogKind(kind);
       }),
-    []
+    [unlockAccount]
   );
   // The list filters on the deferred keystrokes so typing stays responsive
   // while the account list re-filters in the background.
@@ -135,6 +146,8 @@ export const ScorersPage = () => {
         description="Coaches sign in on SSAIT_Scorekeeper to record scores. Switch the filter to Admins to manage SSAIT_Scorekeeper admin accounts."
         title="Coaches"
       />
+
+      <ResetRequestsPanel />
 
       <div className="mb-4 flex flex-wrap gap-2">
         <InputGroup className="max-w-xs">
