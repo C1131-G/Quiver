@@ -27,7 +27,7 @@ export const resetRequestsQuery = () =>
       const { data, error } = await createClient()
         .from("password_reset_requests")
         .select("id, login_id, requested_at")
-        .eq("status", "open")
+        .eq("status", "pending")
         .order("requested_at");
       if (error) {
         throw loadError("Could not load password reset requests.", error);
@@ -59,6 +59,19 @@ export const useResolveResetRequest = () => {
       queryClient.invalidateQueries({ queryKey: resetRequestKeys.open }),
   });
 };
+
+/** Ends every session a coach has; unsent scores stay on their phone. */
+export const useSignOutEverywhere = () =>
+  useMutation({
+    mutationFn: async (userId: string) => {
+      const { error } = await createClient().rpc("admin_sign_out_everywhere", {
+        p_user_id: userId,
+      });
+      if (error) {
+        throw loadError("Could not sign the account out.", error);
+      }
+    },
+  });
 
 /** Clears a coach's wrong-password lockout straight away. */
 export const useUnlockAccount = () =>

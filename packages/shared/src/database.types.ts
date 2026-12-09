@@ -1147,6 +1147,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      admin_sign_out_everywhere: {
+        Args: { p_user_id: string };
+        Returns: undefined;
+      };
       admin_trash_template_sessions: {
         Args: { p_template_id: string };
         Returns: number;

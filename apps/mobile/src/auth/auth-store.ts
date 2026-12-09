@@ -13,8 +13,15 @@ import { supabaseEnv } from "@/lib/env";
 import { secureStorage } from "@/lib/secure-storage";
 import { AUTH_STORAGE_KEY, supabase } from "@/lib/supabase";
 
+import {
+  clearDeviceTrust,
+  readTrustedUntil,
+  saveOfflineUnlock,
+  saveTrust,
+} from "./device-settings";
 import { gateStatus, recordFailure, recordSuccess } from "./login-gate";
 import { lockedMessage, wrongPasswordMessage } from "./sign-in-messages";
+import { isTrusted } from "./trusted-device";
 
 /** Who is signed in. Local data is kept per scorer, keyed by `userId`. */
 export interface Scorer {
@@ -91,12 +98,33 @@ const TRACKED_EVENTS = new Set<AuthChangeEvent>([
   "USER_UPDATED",
 ]);
 
+/**
+ * Signs out on this phone only. The server session is revoked when online;
+ * offline, the local session is dropped anyway so the phone can change hands.
+ */
+export const signOut = async () => {
+  if (!supabase) {
+    return;
+  }
+  await clearDeviceTrust();
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) {
+    await secureStorage.removeItem(AUTH_STORAGE_KEY);
+    authAtom.set({ status: "signed-out" });
+  }
+};
+
 const loadSession = async () => {
   if (!supabase) {
     authAtom.set({ status: "signed-out" });
     return;
   }
   try {
+    // A session past its trusted window ends here; scores stay on the phone.
+    if (!isTrusted(await readTrustedUntil(), new Date())) {
+      await signOut();
+      return;
+    }
     const { data, error } = await supabase.auth.getSession();
     if (error && isAuthRetryableFetchError(error)) {
       const scorer = await readStoredScorer();
@@ -131,7 +159,11 @@ export const restoreSession = () => {
  * ones lock it for fifteen minutes. With no connection the sign-in goes
  * ahead unchecked, since nothing can be counted.
  */
-export const signIn = async (username: string, password: string) => {
+export const signIn = async (
+  username: string,
+  password: string,
+  remember = true
+) => {
   if (!(supabase && supabaseEnv)) {
     return NOT_CONFIGURED;
   }
@@ -161,21 +193,10 @@ export const signIn = async (username: string, password: string) => {
     await auth.signOut({ scope: "local" });
     return ADMIN_ACCOUNT;
   }
-  await recordSuccess(loginId, deviceId);
+  await Promise.all([
+    recordSuccess(loginId, deviceId),
+    saveTrust(remember),
+    saveOfflineUnlock(password),
+  ]);
   return null;
-};
-
-/**
- * Signs out on this phone only. The server session is revoked when online;
- * offline, the local session is dropped anyway so the phone can change hands.
- */
-export const signOut = async () => {
-  if (!supabase) {
-    return;
-  }
-  const { error } = await supabase.auth.signOut({ scope: "local" });
-  if (error) {
-    await secureStorage.removeItem(AUTH_STORAGE_KEY);
-    authAtom.set({ status: "signed-out" });
-  }
 };

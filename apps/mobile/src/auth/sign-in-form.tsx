@@ -18,6 +18,7 @@ import { Text } from "@/components/ui/text";
 import { supabaseEnv } from "@/lib/env";
 
 import { NOT_CONFIGURED, signIn } from "./auth-store";
+import { RememberDeviceToggle } from "./remember-device-toggle";
 
 const CONNECTION_ERROR =
   "Could not sign in. Check your connection and try again.";
@@ -73,6 +74,7 @@ export const SignInForm = () => {
   const router = useRouter();
   const passwordRef = useRef<TextInput>(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [remember, setRemember] = useState(true);
   const [submitError, setSubmitError] = useState<string | null>(
     supabaseEnv ? null : NOT_CONFIGURED
   );
@@ -82,7 +84,9 @@ export const SignInForm = () => {
     onSubmit: async ({ value }) => {
       setSubmitError(null);
       // On success the root layout switches to the signed-in screens.
-      setSubmitError(await signIn(value.username.trim(), value.password));
+      setSubmitError(
+        await signIn(value.username.trim(), value.password, remember)
+      );
     },
     validators: { onSubmit: signInSchema },
   });
@@ -162,6 +166,8 @@ export const SignInForm = () => {
               </View>
             )}
           </form.Field>
+
+          <RememberDeviceToggle onChange={setRemember} value={remember} />
 
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (

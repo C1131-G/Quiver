@@ -17,7 +17,12 @@ import { formatDateTime } from "@/lib/format";
 
 import type { Profile } from "./use-scorers";
 
-export type AccountDialogKind = "edit" | "reset" | "active" | "unlock";
+export type AccountDialogKind =
+  | "edit"
+  | "reset"
+  | "active"
+  | "unlock"
+  | "signout";
 
 const column = createDataTableColumnHelper<Profile>();
 
@@ -91,6 +96,11 @@ export const buildAccountColumns = (
                 onClick={() => openDialog("unlock", row.original)}
               >
                 Unlock account
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => openDialog("signout", row.original)}
+              >
+                Sign out everywhere
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem

@@ -11,6 +11,7 @@ import { Toaster } from "sonner-native";
 import { useUniwind } from "uniwind";
 
 import { authAtom, restoreSession } from "@/auth/auth-store";
+import { AutoLock } from "@/auth/auto-lock";
 import { ChangePasswordForm } from "@/auth/change-password-form";
 import { useMustChangePassword } from "@/auth/use-must-change-password";
 import { StyledGestureRoot } from "@/components/styled";
@@ -34,7 +35,17 @@ const PasswordGate = ({
   signedIn: boolean;
 }) => {
   const { data: mustChange } = useMustChangePassword(signedIn);
-  return signedIn && mustChange ? <ChangePasswordForm /> : children;
+  const email = useSelector(authAtom, (state) =>
+    state.status === "signed-in" ? state.scorer.email : ""
+  );
+  if (!signedIn) {
+    return children;
+  }
+  return mustChange ? (
+    <ChangePasswordForm />
+  ) : (
+    <AutoLock email={email}>{children}</AutoLock>
+  );
 };
 
 const RootLayout = () => {

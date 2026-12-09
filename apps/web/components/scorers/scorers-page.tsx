@@ -38,7 +38,7 @@ import { EditUserDialog, ResetPasswordDialog } from "./account-dialogs";
 import { CreateUserDialog } from "./create-user-dialog";
 import { ResetRequestsPanel } from "./reset-requests-panel";
 import { SetActiveDialog } from "./set-active-dialog";
-import { useUnlockAccount } from "./use-reset-requests";
+import { useSignOutEverywhere, useUnlockAccount } from "./use-reset-requests";
 import type { Profile } from "./use-scorers";
 import { useAccounts } from "./use-scorers";
 
@@ -101,6 +101,7 @@ export const ScorersPage = () => {
   const [dialogUser, setDialogUser] = useState<Profile>();
 
   const { mutate: unlockAccount } = useUnlockAccount();
+  const { mutate: signOutEverywhere } = useSignOutEverywhere();
   const columns = useMemo(
     () =>
       buildAccountColumns((kind, user) => {
@@ -111,10 +112,18 @@ export const ScorersPage = () => {
           });
           return;
         }
+        if (kind === "signout") {
+          signOutEverywhere(user.id, {
+            onError: (failure) => toast.error(failure.message),
+            onSuccess: () =>
+              toast.success(`${user.full_name} is signed out on every phone.`),
+          });
+          return;
+        }
         setDialogUser(user);
         setDialogKind(kind);
       }),
-    [unlockAccount]
+    [signOutEverywhere, unlockAccount]
   );
   // The list filters on the deferred keystrokes so typing stays responsive
   // while the account list re-filters in the background.
