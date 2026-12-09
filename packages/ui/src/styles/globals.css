@@ -251,12 +251,28 @@
     }
   }
 
+  /* Reduced motion keeps a short fade; the slide and the delay go. */
+  @keyframes nav-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes nav-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-old(.nav-exit),
+    ::view-transition-old(.nav-back-exit) {
+      animation: nav-fade-out 100ms linear both;
+    }
+
     ::view-transition-new(.nav-enter),
-    ::view-transition-old(.nav-back-exit),
     ::view-transition-new(.nav-back-enter) {
-      animation: none;
+      animation: nav-fade-in 120ms linear both;
     }
   }
 }
