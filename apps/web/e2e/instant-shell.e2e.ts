@@ -97,6 +97,79 @@ test("schedule commits its static shell under the instant lock", async ({
   );
 });
 
+test("activity commits its static shell under the instant lock", async ({
+  page,
+}) => {
+  await instant(
+    page,
+    async () => {
+      await page.goto("/activity");
+      await expect(
+        page.getByRole("heading", { name: "Activity" })
+      ).toBeVisible();
+    },
+    { baseURL: "http://127.0.0.1:3210" }
+  );
+});
+
+test("corrections commits its static shell under the instant lock", async ({
+  page,
+}) => {
+  await instant(
+    page,
+    async () => {
+      await page.goto("/corrections");
+      await expect(
+        page.getByRole("heading", { name: "Corrections" })
+      ).toBeVisible();
+    },
+    { baseURL: "http://127.0.0.1:3210" }
+  );
+});
+
+test("notes commits its static shell under the instant lock", async ({
+  page,
+}) => {
+  await instant(
+    page,
+    async () => {
+      await page.goto("/notes");
+      await expect(
+        page.getByRole("heading", { name: "Coach notes" })
+      ).toBeVisible();
+    },
+    { baseURL: "http://127.0.0.1:3210" }
+  );
+});
+
+test("settings commits its static shell under the instant lock", async ({
+  page,
+}) => {
+  await instant(
+    page,
+    async () => {
+      await page.goto("/settings");
+      await expect(
+        page.getByRole("heading", { name: "Settings" })
+      ).toBeVisible();
+    },
+    { baseURL: "http://127.0.0.1:3210" }
+  );
+});
+
+test("trash commits its static shell under the instant lock", async ({
+  page,
+}) => {
+  await instant(
+    page,
+    async () => {
+      await page.goto("/trash");
+      await expect(page.getByRole("heading", { name: "Trash" })).toBeVisible();
+    },
+    { baseURL: "http://127.0.0.1:3210" }
+  );
+});
+
 test("soft navigation lands on the shared shell instantly", async ({
   page,
 }) => {
