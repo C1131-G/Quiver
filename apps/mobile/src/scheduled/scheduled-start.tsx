@@ -1,28 +1,26 @@
 import type { LegendListRenderItemProps } from "@legendapp/list/react-native";
 import { LegendList } from "@legendapp/list/react-native";
-import { AnimatePresence, Motion } from "@legendapp/motion";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { router, Stack } from "expo-router";
-import { memo, useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { View } from "react-native";
 
-import { ListRow } from "@/components/list-row";
-import { CheckIcon, StyledSafeAreaView } from "@/components/styled";
-import { Badge } from "@/components/ui/badge";
+import { StyledSafeAreaView } from "@/components/styled";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import type { Athlete, Distance, SessionTemplate, TargetFace } from "@/db/rows";
 import { useScorerDb } from "@/db/scorer-db-context";
-import { useRecycleMountId } from "@/lib/use-recycle-mount-id";
-import { cn } from "@/lib/utils";
 import { startSessions } from "@/scoring/actions";
 import { openScoring } from "@/scoring/active-session";
 
+import { progressByAthlete } from "./athlete-progress";
+import { AthleteRow } from "./athlete-row";
 import {
   sessionsFromTemplate,
   startedAthletes,
   timeLabel,
 } from "./scheduled-sessions";
+import { SessionHomeActions } from "./session-home-actions";
 
 const describeRound = (
   round: SessionTemplate["rounds"][number],
@@ -35,83 +33,6 @@ const describeRound = (
     meters === undefined ? "athlete's own distance" : `${meters} m`;
   return `${distance} · ${face ?? "athlete's own target face"} · ${round.planned_ends} ends of ${round.arrows_per_end}`;
 };
-
-const AthleteRow = memo(
-  // oxlint-disable-next-line prefer-arrow-callback -- named so React DevTools shows it
-  function AthleteRow({
-    athlete,
-    checked,
-    onToggle,
-    position,
-    started,
-  }: {
-    athlete: Athlete;
-    checked: boolean;
-    onToggle: (athleteId: string) => void;
-    position: string | undefined;
-    started: boolean;
-  }) {
-    const handleToggle = useCallback(
-      () => onToggle(athlete.id),
-      [athlete.id, onToggle]
-    );
-    const mountId = useRecycleMountId();
-    return (
-      <ListRow
-        aria-checked={checked}
-        aria-disabled={started}
-        aria-label={`${athlete.full_name}, ${athlete.id_no}${started ? ", started" : ""}`}
-        className={cn(checked && "border-primary", started && "opacity-60")}
-        disabled={started}
-        onPress={handleToggle}
-        opens={false}
-        role="checkbox"
-      >
-        <View
-          className={cn(
-            "border-input size-6 items-center justify-center border",
-            checked && "bg-primary border-primary"
-          )}
-        >
-          <AnimatePresence key={`check-${mountId}`}>
-            {checked ? (
-              <Motion.View
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.25 }}
-                initial={{ opacity: 0, scale: 0.25 }}
-                key="check"
-                // Legend Motion's spring takes RN Animated's classic params,
-                // not web Motion's duration/bounce; overshootClamping is its
-                // "bounce: 0" equivalent.
-                transition={{ overshootClamping: true, type: "spring" }}
-              >
-                <CheckIcon
-                  colorClassName="accent-primary-foreground"
-                  size={16}
-                />
-              </Motion.View>
-            ) : null}
-          </AnimatePresence>
-        </View>
-        <View className="flex-1 gap-1">
-          <Text numberOfLines={1} variant="large">
-            {athlete.full_name}
-          </Text>
-          <Text variant="muted">
-            {[position ? `Target ${position}` : "", athlete.id_no]
-              .filter(Boolean)
-              .join(" · ")}
-          </Text>
-        </View>
-        {started ? (
-          <Badge variant="outline">
-            <Text>Started</Text>
-          </Badge>
-        ) : null}
-      </ListRow>
-    );
-  }
-);
 
 const StartForm = ({ template }: { template: SessionTemplate }) => {
   const { db, userId } = useScorerDb();
@@ -133,10 +54,34 @@ const StartForm = ({ template }: { template: SessionTemplate }) => {
         .where(({ session }) => eq(session.template_id, template.id))
         .select(({ session }) => ({
           athlete_id: session.athlete_id,
+          entry_mode: session.entry_mode,
+          id: session.id,
           status: session.status,
           template_id: session.template_id,
         })),
     queryKey: ["sessions", "from-template", template.id],
+  });
+  const { data: arrowRows } = useLiveQuery({
+    query: (query) =>
+      query
+        .from({ arrow: db.arrows })
+        .innerJoin({ end: db.ends }, ({ arrow, end }) =>
+          eq(arrow.end_id, end.id)
+        )
+        .innerJoin({ round: db.rounds }, ({ end, round }) =>
+          eq(end.round_id, round.id)
+        )
+        .innerJoin({ session: db.sessions }, ({ round, session }) =>
+          eq(round.session_id, session.id)
+        )
+        .where(({ session }) => eq(session.template_id, template.id))
+        .select(({ arrow, round, session }) => ({
+          athlete_id: session.athlete_id,
+          round_no: round.round_no,
+          status: session.status,
+          value: arrow.value,
+        })),
+    queryKey: ["sessions", "arrows-from-template", template.id],
   });
   const { data: distances } = useLiveQuery({
     query: (query) => query.from({ distance: db.distances }),
@@ -153,6 +98,34 @@ const StartForm = ({ template }: { template: SessionTemplate }) => {
   const started = useMemo(
     () => startedAthletes(fromTemplate, template.id),
     [fromTemplate, template.id]
+  );
+  const progress = useMemo(
+    () =>
+      progressByAthlete(
+        template,
+        arrowRows.filter((row) => row.status !== "cancelled")
+      ),
+    [arrowRows, template]
+  );
+  const sessionOf = useMemo(
+    () =>
+      new Map(
+        fromTemplate.flatMap((session) =>
+          session.status === "cancelled"
+            ? []
+            : [[session.athlete_id, session.id] as const]
+        )
+      ),
+    [fromTemplate]
+  );
+  const handleOpen = useCallback(
+    (athleteId: string) => {
+      const sessionId = sessionOf.get(athleteId);
+      if (sessionId) {
+        openScoring(sessionId);
+      }
+    },
+    [sessionOf]
   );
   const picked = onPhone.filter((athlete) => chosen.has(athlete.id));
 
@@ -185,19 +158,24 @@ const StartForm = ({ template }: { template: SessionTemplate }) => {
     }
   };
 
-  const extraData = useMemo(() => ({ chosen, started }), [chosen, started]);
+  const extraData = useMemo(
+    () => ({ chosen, progress, started }),
+    [chosen, progress, started]
+  );
   const keyExtractor = useCallback((athlete: Athlete) => athlete.id, []);
   const renderAthlete = useCallback(
     ({ item }: LegendListRenderItemProps<Athlete>) => (
       <AthleteRow
         athlete={item}
         checked={chosen.has(item.id)}
+        onOpen={handleOpen}
         onToggle={toggle}
         position={template.athlete_positions?.[item.id]}
+        progress={progress.get(item.id)}
         started={started.has(item.id)}
       />
     ),
-    [chosen, started, template.athlete_positions, toggle]
+    [chosen, handleOpen, progress, started, template.athlete_positions, toggle]
   );
 
   return (
@@ -266,6 +244,7 @@ const StartForm = ({ template }: { template: SessionTemplate }) => {
               ))}
             </View>
           </View>
+          <SessionHomeActions sessions={fromTemplate} template={template} />
           <Text variant="section">
             Choose the athletes you are scoring. The format is set by the admin.
             Each athlete gets their own tab.
