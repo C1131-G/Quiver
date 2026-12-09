@@ -51,7 +51,7 @@ const fetchLiveSessions = async (templateId: string) => {
       "id, athlete_id, started_at, category:categories(name), rounds(round_no, distance:distances(meters), ends(end_no, arrows(arrow_no, value)))"
     )
     .eq("template_id", templateId)
-    .neq("status", "cancelled")
+    .not("status", "in", "(cancelled,withdrawn)")
     .is("trashed_at", null)
     .order("round_no", { referencedTable: "rounds" });
   if (error) {
