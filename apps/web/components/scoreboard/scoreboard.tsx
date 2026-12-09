@@ -6,6 +6,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import type { ReactNode } from "react";
 
 import { useAthletes } from "@/components/athletes/use-athletes";
+import { ExportButton } from "@/components/export/export-button";
 import {
   SESSION_TYPE_LABELS,
   VENUE_LABELS,
@@ -15,6 +16,11 @@ import { formatDayDate } from "@/lib/format";
 import type { LiveStatus } from "@/lib/supabase/subscribe-to-changes";
 
 import { buildBoard } from "./board";
+import {
+  exportRankingCsv,
+  exportRankingExcel,
+  exportRankingPdf,
+} from "./ranking-export";
 import { ScoreboardSkeleton } from "./scoreboard-skeleton";
 import { ScoreboardTable } from "./scoreboard-table";
 import { useScoreboardScores } from "./use-scoreboard";
@@ -91,6 +97,19 @@ export const Scoreboard = ({ templateId }: { templateId: string }) => {
             />
             {STATUS_LABELS[status]}
           </output>
+          <ExportButton
+            kind="pdf"
+            label="Ranking PDF"
+            onExport={() => exportRankingPdf(template.title, categories)}
+          />
+          <ExportButton
+            label="Ranking CSV"
+            onExport={() => exportRankingCsv(template.title, categories)}
+          />
+          <ExportButton
+            label="Ranking Excel"
+            onExport={() => exportRankingExcel(template.title, categories)}
+          />
           <Button onClick={toggleFullScreen} variant="outline">
             <CornersOutIcon aria-hidden="true" data-icon="inline-start" />
             Full screen

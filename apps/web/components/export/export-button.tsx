@@ -1,6 +1,6 @@
 "use client";
 
-import { MicrosoftExcelLogoIcon } from "@phosphor-icons/react";
+import { FilePdfIcon, MicrosoftExcelLogoIcon } from "@phosphor-icons/react";
 import { Button } from "@workspace/ui/components/button";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -10,12 +10,14 @@ const DEFAULT_LABEL = "Export to Excel";
 /** Runs an export and reports how it went; one export at a time. */
 export const ExportButton = ({
   disabled = false,
-  label = DEFAULT_LABEL,
+  kind = "excel",
+  label,
   onExport,
 }: {
   disabled?: boolean;
+  kind?: "excel" | "pdf";
   label?: string;
-  onExport: () => Promise<void>;
+  onExport: () => Promise<void> | void;
 }) => {
   const [isPending, startTransition] = useTransition();
 
@@ -43,8 +45,14 @@ export const ExportButton = ({
 
   return (
     <Button disabled={disabled || isPending} onClick={run} variant="outline">
-      <MicrosoftExcelLogoIcon aria-hidden="true" data-icon="inline-start" />
-      {isPending ? "Exporting…" : label}
+      {kind === "pdf" ? (
+        <FilePdfIcon aria-hidden="true" data-icon="inline-start" />
+      ) : (
+        <MicrosoftExcelLogoIcon aria-hidden="true" data-icon="inline-start" />
+      )}
+      {isPending
+        ? "Exporting…"
+        : (label ?? (kind === "pdf" ? "Export PDF" : DEFAULT_LABEL))}
     </Button>
   );
 };

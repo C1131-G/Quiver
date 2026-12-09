@@ -22,10 +22,13 @@ import { z } from "zod";
 import { ExportButton } from "@/components/export/export-button";
 import { PageHeader } from "@/components/page-header";
 import { StatGrid } from "@/components/stat-grid";
+import { downloadPdf } from "@/lib/reports/pdf";
 
 import { CorrectionHistory } from "./correction-history";
 import { exportSession } from "./export-session";
+import { RoundAnalysis } from "./round-analysis";
 import { ScoreEditorPanel } from "./score-editor-panel";
+import { buildScorecardPdf, toScorecardInput } from "./scorecard-pdf";
 import { SessionAdminMenu } from "./session-admin-menu";
 import { scoreEnds } from "./session-score";
 import { RoundScorecard } from "./session-scorecard";
@@ -144,6 +147,16 @@ const SessionContent = ({
               </Button>
             )}
             <ExportButton
+              kind="pdf"
+              label="Scorecard PDF"
+              onExport={async () =>
+                downloadPdf(
+                  `scorecard-${session.athlete?.id_no ?? "session"}-${session.session_date}`,
+                  await buildScorecardPdf(toScorecardInput(session))
+                )
+              }
+            />
+            <ExportButton
               disabled={!corrections.data}
               onExport={() => exportSession(session, corrections.data ?? [])}
             />
@@ -174,6 +187,7 @@ const SessionContent = ({
             No rounds have been scored yet.
           </p>
         ) : null}
+        <RoundAnalysis session={session} />
         {corrections.data ? (
           <CorrectionHistory corrections={corrections.data} />
         ) : null}
