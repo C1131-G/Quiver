@@ -54,3 +54,18 @@ export const requestPasswordReset = async (loginId: string) => {
   });
   return !error;
 };
+
+const LOGOUT_WAIT_MS = 2000;
+
+/** Gives up after two seconds so a bad connection never delays sign-out. */
+export const recordLogout = async (deviceId: string) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), LOGOUT_WAIT_MS);
+  try {
+    await supabase
+      ?.rpc("record_logout", { p_device_id: deviceId })
+      .abortSignal(controller.signal);
+  } finally {
+    clearTimeout(timer);
+  }
+};

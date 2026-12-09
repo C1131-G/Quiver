@@ -19,7 +19,12 @@ import {
   saveOfflineUnlock,
   saveTrust,
 } from "./device-settings";
-import { gateStatus, recordFailure, recordSuccess } from "./login-gate";
+import {
+  gateStatus,
+  recordFailure,
+  recordLogout,
+  recordSuccess,
+} from "./login-gate";
 import { lockedMessage, wrongPasswordMessage } from "./sign-in-messages";
 import { isTrusted } from "./trusted-device";
 
@@ -99,6 +104,18 @@ const TRACKED_EVENTS = new Set<AuthChangeEvent>([
 ]);
 
 /**
+ * Tells the activity log this phone signed out. Best effort and short: with
+ * no signal the phone still signs out, and that sign-out is simply not logged.
+ */
+const reportLogout = async () => {
+  try {
+    await recordLogout(await getDeviceId());
+  } catch {
+    // Signing out must never wait on the log.
+  }
+};
+
+/**
  * Signs out on this phone only. The server session is revoked when online;
  * offline, the local session is dropped anyway so the phone can change hands.
  */
@@ -106,6 +123,7 @@ export const signOut = async () => {
   if (!supabase) {
     return;
   }
+  await reportLogout();
   await clearDeviceTrust();
   const { error } = await supabase.auth.signOut({ scope: "local" });
   if (error) {

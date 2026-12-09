@@ -9,6 +9,44 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      activity_log: {
+        Row: {
+          at: string;
+          detail: NonNullable<Json>;
+          device_id: string | null;
+          event: string;
+          id: number;
+          login_id: string | null;
+          user_id: string | null;
+        };
+        Insert: {
+          at?: string;
+          detail?: NonNullable<Json>;
+          device_id?: string | null;
+          event: string;
+          id?: never;
+          login_id?: string | null;
+          user_id?: string | null;
+        };
+        Update: {
+          at?: string;
+          detail?: NonNullable<Json>;
+          device_id?: string | null;
+          event?: string;
+          id?: never;
+          login_id?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "activity_log_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       arrow_corrections: {
         Row: {
           arrow_id: string | null;
@@ -1224,6 +1262,7 @@ export type Database = {
         Args: { p_device_id?: string; p_login_id: string };
         Returns: undefined;
       };
+      record_logout: { Args: { p_device_id?: string }; Returns: undefined };
       request_password_reset: {
         Args: { p_login_id: string };
         Returns: undefined;
