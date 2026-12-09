@@ -46,7 +46,7 @@ select isnt(
   'the end is marked submitted'
 );
 select lives_ok(
-  format($$ update public.ends set submitted_at = null where id = %L $$, :'the_end'),
+  format($$ update public.ends set submitted_at = null, reopen_reason = 'Fix a score' where id = %L $$, :'the_end'),
   'and can reopen it while the session is in progress'
 );
 select throws_ok(

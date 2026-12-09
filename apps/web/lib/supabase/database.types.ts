@@ -258,6 +258,98 @@ export type Database = {
         };
         Relationships: [];
       };
+      correction_requests: {
+        Row: {
+          arrow_id: string;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          decision_note: string | null;
+          id: string;
+          proposed_value: string;
+          reason: string;
+          requested_by: string;
+          session_id: string;
+          status: string;
+        };
+        Insert: {
+          arrow_id: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          id?: string;
+          proposed_value: string;
+          reason: string;
+          requested_by?: string;
+          session_id: string;
+          status?: string;
+        };
+        Update: {
+          arrow_id?: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          decision_note?: string | null;
+          id?: string;
+          proposed_value?: string;
+          reason?: string;
+          requested_by?: string;
+          session_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "correction_requests_arrow_id_fkey";
+            columns: ["arrow_id"];
+            isOneToOne: false;
+            referencedRelation: "arrow_details";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "correction_requests_arrow_id_fkey";
+            columns: ["arrow_id"];
+            isOneToOne: false;
+            referencedRelation: "arrows";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "correction_requests_decided_by_fkey";
+            columns: ["decided_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "correction_requests_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "correction_requests_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "arrow_details";
+            referencedColumns: ["session_id"];
+          },
+          {
+            foreignKeyName: "correction_requests_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "session_summaries";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "correction_requests_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       distances: {
         Row: {
           id: number;
@@ -281,22 +373,28 @@ export type Database = {
           created_at: string;
           end_no: number;
           id: string;
+          reopen_reason: string | null;
           round_id: string;
           submitted_at: string | null;
+          was_submitted: boolean;
         };
         Insert: {
           created_at?: string;
           end_no: number;
           id?: string;
+          reopen_reason?: string | null;
           round_id: string;
           submitted_at?: string | null;
+          was_submitted?: boolean;
         };
         Update: {
           created_at?: string;
           end_no?: number;
           id?: string;
+          reopen_reason?: string | null;
           round_id?: string;
           submitted_at?: string | null;
+          was_submitted?: boolean;
         };
         Relationships: [
           {
@@ -1010,6 +1108,10 @@ export type Database = {
           week_start: string;
           x_count: number;
         }[];
+      };
+      decide_correction_request: {
+        Args: { p_approve: boolean; p_id: string; p_note?: string };
+        Returns: undefined;
       };
       save_session_template: {
         Args: {

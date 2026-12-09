@@ -9,6 +9,7 @@ import { Text } from "@/components/ui/text";
 import { useScorerDb } from "@/db/scorer-db-context";
 
 import type { EndRef } from "./actions";
+import { ReasonSheet } from "./reason-sheet";
 import { reopenEnd, setEntryMode, submitEnd } from "./submission-actions";
 
 const SAVE_FAILED = "Could not save on this phone. Try again.";
@@ -33,27 +34,43 @@ export const RoundSubmitBar = ({
 }) => {
   const { db } = useScorerDb();
   const [busy, setBusy] = useState(false);
-  const run = async () => {
+  const [asking, setAsking] = useState(false);
+  const run = async (change: () => Promise<boolean>) => {
     setBusy(true);
     try {
-      await (action === "submit"
-        ? submitEnd(db, endRef)
-        : reopenEnd(db, endRef));
+      await change();
+      setAsking(false);
     } catch {
       toast.error(SAVE_FAILED);
     }
     setBusy(false);
   };
   return (
-    <Button
-      aria-busy={busy}
-      className="h-12"
-      disabled={busy}
-      onPress={run}
-      variant={action === "submit" ? "default" : "outline"}
-    >
-      <Text>{action === "submit" ? "Submit round" : "Reopen round"}</Text>
-    </Button>
+    <>
+      <Button
+        aria-busy={busy}
+        className="h-12"
+        disabled={busy}
+        onPress={() =>
+          action === "submit"
+            ? run(() => submitEnd(db, endRef))
+            : setAsking(true)
+        }
+        variant={action === "submit" ? "default" : "outline"}
+      >
+        <Text>{action === "submit" ? "Submit round" : "Reopen round"}</Text>
+      </Button>
+      <ReasonSheet
+        busy={busy}
+        confirmLabel="Reopen round"
+        description="Every change to a reopened round is logged with this reason."
+        onClose={() => setAsking(false)}
+        onConfirm={(reason) => run(() => reopenEnd(db, endRef, reason))}
+        open={asking}
+        placeholder="Why does it need to change?"
+        title="Reopen round"
+      />
+    </>
   );
 };
 

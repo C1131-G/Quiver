@@ -107,6 +107,7 @@ export type Round = Pick<
 
 // submitted_at arrived with round-wise entry; older stored ends lack it.
 export type End = Pick<Row<"ends">, "end_no" | "id" | "round_id"> & {
+  reopen_reason?: string | null | undefined;
   submitted_at?: string | null | undefined;
 };
 

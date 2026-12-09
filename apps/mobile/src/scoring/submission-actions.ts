@@ -22,8 +22,11 @@ export const submitEnd = async (db: ScorerDb, ref: EndRef) => {
   return true;
 };
 
-/** Opens a submitted end for changes again, until the session is submitted. */
-export const reopenEnd = async (db: ScorerDb, ref: EndRef) => {
+/**
+ * Opens a submitted end for changes again, until the session is submitted.
+ * The reason goes to the audit log with every change made to it.
+ */
+export const reopenEnd = async (db: ScorerDb, ref: EndRef, reason: string) => {
   const { end } = readEnd(db, ref);
   if (!end?.submitted_at) {
     return false;
@@ -31,6 +34,7 @@ export const reopenEnd = async (db: ScorerDb, ref: EndRef) => {
   await writeLocally(db, () => {
     db.ends.update(end.id, (draft) => {
       draft.submitted_at = null;
+      draft.reopen_reason = reason.trim();
     });
   });
   return true;

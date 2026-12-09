@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 
+import { ReasonSheet } from "./reason-sheet";
 import { summaryRows } from "./session-summary";
 import type { RoundCard } from "./use-scorecard";
 
 const NOTE_MAX = 2000;
-const REASON_MAX = 500;
 
 /** The round totals and a closing note, shown before the session is submitted. */
 export const SubmitSheet = ({
@@ -83,33 +83,16 @@ export const WithdrawSheet = ({
   onClose: () => void;
   onConfirm: (reason: string) => void;
   open: boolean;
-}) => {
-  const [reason, setReason] = useState("");
-  const ready = reason.trim() !== "";
-  return (
-    <Sheet onClose={onClose} open={open} title="Withdraw athlete">
-      <View className="gap-4 p-4">
-        <Text variant="muted">
-          The session closes and counts in no statistic. SSAIT_Scorekeeper keeps
-          the reason.
-        </Text>
-        <Input
-          aria-label="Reason for withdrawing"
-          maxLength={REASON_MAX}
-          onChangeText={setReason}
-          placeholder="Reason, for example injury"
-          value={reason}
-        />
-        <Button
-          aria-busy={busy}
-          className="h-12"
-          disabled={busy || !ready}
-          onPress={() => onConfirm(reason)}
-          variant="destructive"
-        >
-          <Text>Withdraw athlete</Text>
-        </Button>
-      </View>
-    </Sheet>
-  );
-};
+}) => (
+  <ReasonSheet
+    busy={busy}
+    confirmLabel="Withdraw athlete"
+    description="The session closes and counts in no statistic. SSAIT_Scorekeeper keeps the reason."
+    destructive
+    onClose={onClose}
+    onConfirm={onConfirm}
+    open={open}
+    placeholder="Reason, for example injury"
+    title="Withdraw athlete"
+  />
+);

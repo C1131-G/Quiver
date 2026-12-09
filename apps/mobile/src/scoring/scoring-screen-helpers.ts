@@ -162,3 +162,17 @@ export const endsFor = (
         : (card.ends.get(targetEndNo)?.arrows.length ?? 0),
   };
 };
+
+/** Whether the score distribution can be shown, and whether it is open now. */
+export const distributionVisibility = (
+  status: Session["status"] | undefined,
+  scoredRounds: number,
+  chosenOpen: boolean | undefined
+) => {
+  const canShowDistribution =
+    status !== "cancelled" && status !== "withdrawn" && scoredRounds >= 2;
+  return {
+    canShowDistribution,
+    showDistribution: chosenOpen ?? canShowDistribution,
+  };
+};

@@ -19,7 +19,7 @@ const SESSION_TREE = `
   rounds (
     arrows_per_end, distance_id, id, planned_ends, round_no, session_id,
     target_face_id,
-    ends ( end_no, id, round_id, submitted_at, arrows (
+    ends ( end_no, id, reopen_reason, round_id, submitted_at, arrows (
       arrow_diameter_mm, arrow_no, end_id, id, target_layout_version,
       target_x, target_y, updated_at, value
     ) )

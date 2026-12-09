@@ -6,6 +6,7 @@ import {
   ClipboardTextIcon,
   GaugeIcon,
   GearIcon,
+  PencilSimpleLineIcon,
   UserGearIcon,
   UsersThreeIcon,
   TrashIcon,
@@ -27,6 +28,7 @@ interface NavigationItem {
     | "/schedule"
     | "/athletes"
     | "/scorers"
+    | "/corrections"
     | "/settings"
     | "/trash";
   icon: PhosphorIcon;
@@ -40,6 +42,7 @@ const items: NavigationItem[] = [
   { href: "/schedule", icon: CalendarDotsIcon, label: "Schedule" },
   { href: "/athletes", icon: UsersThreeIcon, label: "Athletes" },
   { href: "/scorers", icon: UserGearIcon, label: "Coaches" },
+  { href: "/corrections", icon: PencilSimpleLineIcon, label: "Corrections" },
   { href: "/trash", icon: TrashIcon, label: "Trash" },
   { href: "/settings", icon: GearIcon, label: "Settings" },
 ];

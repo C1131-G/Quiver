@@ -108,7 +108,7 @@ select is(
         'categories', 'events', 'distances', 'target_faces', 'athletes',
         'sessions', 'rounds', 'ends', 'arrows', 'session_templates',
         'session_template_rounds', 'session_template_athletes',
-        'session_template_coaches'
+        'session_template_coaches', 'correction_requests'
       )
   ),
   0,

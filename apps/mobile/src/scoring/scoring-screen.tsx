@@ -8,6 +8,7 @@ import { useScorerDb } from "@/db/scorer-db-context";
 import { SyncIssueNotice, SyncStatusLine } from "@/sync/sync-status";
 import { usePendingSync } from "@/sync/use-sync-status";
 
+import { CorrectionRequestButton } from "./correction-request-sheet";
 import { DistributionPanel } from "./distribution-panel";
 import { EntryArea } from "./entry-area";
 import { gateForScreen } from "./entry-gate";
@@ -16,6 +17,7 @@ import { EntryModePicker, RoundSubmitBar } from "./round-submit-bar";
 import { ScorecardSummary } from "./scorecard-summary";
 import {
   currentRoundIndex,
+  distributionVisibility,
   endsFor,
   distributionFor,
   marksForCard,
@@ -130,9 +132,11 @@ export const ScoringScreen = ({
     targetEndNo,
     targetShot,
   });
-  const canShowDistribution =
-    session?.status !== "cancelled" && distribution.scoredRounds >= 2;
-  const showDistribution = distributionOpen ?? canShowDistribution;
+  const { canShowDistribution, showDistribution } = distributionVisibility(
+    session?.status,
+    distribution.scoredRounds,
+    distributionOpen
+  );
 
   const closeProps = {
     cards,
@@ -168,6 +172,9 @@ export const ScoringScreen = ({
             onToggle={() => setDistributionOpen((open) => !open)}
             open={showDistribution}
           />
+        ) : null}
+        {session?.status === "completed" ? (
+          <CorrectionRequestButton cards={cards} sessionId={sessionId} />
         ) : null}
         <SyncStatusLine />
         {readOnly || mode !== undefined ? null : (
