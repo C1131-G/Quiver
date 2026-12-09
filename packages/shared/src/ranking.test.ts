@@ -1,0 +1,75 @@
+import { describe, expect, test } from "bun:test";
+
+import { average, maxPossible, rankAthletes } from "./ranking";
+
+const entry = (
+  name: string,
+  total: number,
+  tens = 0,
+  xs = 0,
+  ranked = true
+) => ({
+  name,
+  ranked,
+  tens,
+  total,
+  xs,
+});
+
+const order = (
+  rows: ReturnType<typeof rankAthletes<ReturnType<typeof entry>>>
+) => rows.map((row) => `${row.name}:${row.rank ?? "-"}`);
+
+describe("rankAthletes", () => {
+  test("orders by total score first", () => {
+    expect(order(rankAthletes([entry("b", 600), entry("a", 650)]))).toEqual([
+      "a:1",
+      "b:2",
+    ]);
+  });
+
+  test("breaks a tie on total with the 10+X count", () => {
+    expect(
+      order(rankAthletes([entry("a", 600, 20), entry("b", 600, 25)]))
+    ).toEqual(["b:1", "a:2"]);
+  });
+
+  test("then with the X count", () => {
+    expect(
+      order(rankAthletes([entry("a", 600, 20, 5), entry("b", 600, 20, 8)]))
+    ).toEqual(["b:1", "a:2"]);
+  });
+
+  test("a full tie shares a rank and the next rank is skipped", () => {
+    expect(
+      order(
+        rankAthletes([
+          entry("a", 600, 20, 5),
+          entry("b", 600, 20, 5),
+          entry("c", 590),
+        ])
+      )
+    ).toEqual(["a:1", "b:1", "c:3"]);
+  });
+
+  test("athletes who are not ranked go last without a rank", () => {
+    expect(
+      order(rankAthletes([entry("w", 700, 0, 0, false), entry("a", 500)]))
+    ).toEqual(["a:1", "w:-"]);
+  });
+
+  test("an empty list gives an empty ranking", () => {
+    expect(rankAthletes([])).toEqual([]);
+  });
+});
+
+describe("scores", () => {
+  test("the most an athlete can score is arrows times rounds times 10", () => {
+    expect(maxPossible(6, 5)).toBe(300);
+  });
+
+  test("an average arrow is shown to two decimals", () => {
+    expect(average(242, 30)).toBe(8.07);
+    expect(average(0, 0)).toBe(0);
+  });
+});

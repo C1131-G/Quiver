@@ -96,6 +96,14 @@ const RootLayout = () => {
                   <Stack.Protected guard={signedIn}>
                     <Stack.Screen name="index" />
                     <Stack.Screen
+                      name="settings"
+                      options={{ headerShown: true, title: "Settings" }}
+                    />
+                    <Stack.Screen
+                      name="rankings"
+                      options={{ headerShown: true, title: "Rankings" }}
+                    />
+                    <Stack.Screen
                       name="analytics"
                       options={{ headerShown: true, title: "Performance" }}
                     />

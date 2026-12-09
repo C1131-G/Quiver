@@ -98,3 +98,23 @@ describe("next slot", () => {
     expect(lastShot([])).toBeNull();
   });
 });
+
+describe("the specification's scorecard example (§8.4)", () => {
+  // Six arrows an end; the running totals the specification shows are 59,
+  // 115, 170, 223 and 242, with the fifth end still in progress.
+  const sixPlan = { arrowsPerEnd: 6, plannedEnds: 6 };
+
+  test("running totals carry across the ends", () => {
+    const score = scoreRound(sixPlan, [
+      end(1, "10", "10", "10", "10", "10", "9"),
+      end(2, "10", "10", "9", "9", "9", "9"),
+      end(3, "10", "9", "9", "9", "9", "9"),
+      end(4, "9", "9", "9", "9", "9", "8"),
+      end(5, "10", "9"),
+    ]);
+    expect(score.rows.slice(0, 5).map((row) => row.total)).toEqual([
+      59, 115, 170, 223, 242,
+    ]);
+    expect(score.rows[4]?.complete).toBe(false);
+  });
+});

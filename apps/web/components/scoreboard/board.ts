@@ -1,3 +1,5 @@
+import { rankAthletes } from "@workspace/shared/ranking";
+
 import type { AthleteRow, SessionSummary } from "@/lib/supabase/table-rows";
 
 const MAX_ARROW_POINTS = 10;
@@ -71,26 +73,11 @@ export const findLatestEnd = (rounds: readonly LiveRound[]) => {
   return { meters: undefined, values: [] };
 };
 
-const compareScores = (rowA: BoardRow, rowB: BoardRow) =>
-  rowB.total - rowA.total || rowB.tens - rowA.tens || rowB.xs - rowA.xs;
-
 const isStarted = (row: BoardRow) => row.status !== "not_started";
 
 /** Equal scores share a rank (1, 1, 3); athletes yet to start have none. */
-const rankRows = (rows: BoardRow[]) => {
-  const sorted = rows.toSorted(
-    (rowA, rowB) =>
-      Number(isStarted(rowB)) - Number(isStarted(rowA)) ||
-      compareScores(rowA, rowB) ||
-      rowA.name.localeCompare(rowB.name)
-  );
-  return sorted.map((row) => ({
-    ...row,
-    rank: isStarted(row)
-      ? sorted.findIndex((other) => compareScores(other, row) === 0) + 1
-      : undefined,
-  }));
-};
+const rankRows = (rows: BoardRow[]) =>
+  rankAthletes(rows.map((row) => ({ ...row, ranked: isStarted(row) })));
 
 /** One row per athlete: a newer session replaces an older one. */
 const newestByAthlete = (sessions: readonly LiveSession[]) =>

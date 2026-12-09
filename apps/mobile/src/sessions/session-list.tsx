@@ -149,6 +149,14 @@ const Header = () => {
       </View>
       <Button
         className="h-11 min-h-11"
+        onPress={() => router.push("/rankings")}
+        size="sm"
+        variant="outline"
+      >
+        <Text numberOfLines={1}>Rankings</Text>
+      </Button>
+      <Button
+        className="h-11 min-h-11"
         onPress={() => router.push("/settings")}
         size="sm"
         variant="outline"
